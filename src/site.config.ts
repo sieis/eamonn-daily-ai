@@ -13,7 +13,7 @@ export const site = {
   authorPhoto: '/eamonn-cottrell.jpg',
 };
 
-/** Personal intro video in the hero. Swap the id for a new YouTube video. */
+/** Personal intro video on the About page. Swap the id for a new YouTube video. */
 export const intro = {
   videoId: '-R83_uEQ4g0',
   title: `${site.author} on what Daily AI is`,
@@ -25,12 +25,6 @@ export const cta = {
   body: 'I help businesses implement AI and automate the processes that eat their week — from a single stubborn workflow to a full AI strategy. If you have been reading about this stuff and wondering where to start, start here.',
   buttonLabel: 'Book a call',
   buttonHref: 'https://www.gotsheet.xyz/products/consulting-call-with-eamonn',
-};
-
-/** The hero's primary button — links to the same booking page as the "Book a call" CTA. */
-export const newsletter = {
-  buttonLabel: 'Work with me',
-  buttonHref: cta.buttonHref,
 };
 
 export const socials = [

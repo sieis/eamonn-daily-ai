@@ -6,9 +6,11 @@ export async function getPublishedArticles() {
     return import.meta.env.PROD ? data.draft === false : true;
   });
 
-  return articles.sort(
-    (a: { data: { date: Date } }, b: { data: { date: Date } }) =>
-      b.data.date.valueOf() - a.data.date.valueOf(),
+  const rank = { High: 0, Medium: 1, Low: 2 };
+  return articles.sort((a, b) =>
+    b.data.date.valueOf() - a.data.date.valueOf() ||
+    rank[a.data.priority] - rank[b.data.priority] ||
+    a.id.localeCompare(b.id),
   );
 }
 
@@ -19,7 +21,7 @@ export function dayKey(date: Date) {
 
 /**
  * Articles bucketed into one entry per day, newest day first. Each day keeps the
- * order it came in with, which is already newest-first from getPublishedArticles.
+ * publication order, with higher-priority stories first for tied timestamps.
  */
 export function groupByDay<T extends { data: { date: Date } }>(articles: T[]) {
   const byDay = new Map<string, T[]>();
@@ -39,15 +41,6 @@ export function groupByDay<T extends { data: { date: Date } }>(articles: T[]) {
 export function formatDate(date: Date) {
   return new Intl.DateTimeFormat('en-US', {
     year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    timeZone: 'UTC',
-  }).format(date);
-}
-
-/** "August 17" — no year, used in the hero's compact stats line. */
-export function formatMonthDay(date: Date) {
-  return new Intl.DateTimeFormat('en-US', {
     month: 'long',
     day: 'numeric',
     timeZone: 'UTC',

@@ -1,0 +1,116 @@
+---
+import {
+  ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, ChevronLeft,
+  ExternalLink, Video, Zap,
+} from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleBody from './ArticleBody.astro';
+import Notes from './Notes.astro';
+import Ticker from './Ticker.astro';
+import { formatDate, sourceHost } from '../lib/articles';
+import type { Edition } from '../lib/briefing';
+import '../styles/briefing.css';
+
+interface Props {
+  edition: Edition;
+  initial?: number;
+}
+
+const { edition, initial = 0 } = Astro.props;
+const { stories, date } = edition;
+const count = stories.length;
+const isArticle = Astro.props.initial !== undefined;
+const current = stories[initial].article.data;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<BaseLayout
+  edition={edition}
+  title={isArticle ? current.title : formatDate(date)}
+  description={isArticle ? current.summary : `AI news and analysis for ${formatDate(date)}.`}
+>
+  <div class="desk">
+    <section class="feature" aria-label="Featured story" data-initial={initial} data-day={edition.key}>
+      {stories.map(({ article, headline, art }, i) => {
+        const { data, id } = article;
+        const size = headline.length > 98 ? 'long' : headline.length > 76 ? 'small' : headline.length > 48 ? 'medium' : 'large';
+        return (
+          <article data-story={id} hidden={i !== initial}>
+            <div class="cover">
+              <img src={`/art/${art}.webp`} alt="" fetchpriority={i === initial ? 'high' : 'low'} />
+              <div class="kicker">
+                <span class="badge"><Zap fill="currentColor" />
+                  {i === 0 ? 'Top story' : data.title.startsWith('Tool Spotlight') ? 'Tool spotlight' : `Story ${pad(i + 1)}`}
+                </span>
+                {data.company === 'Industry/Other' ? 'Industry' : data.company}
+              </div>
+              <h1 class={size}>{headline}</h1>
+              <a class="source" href={data.source} target="_blank" rel="noopener noreferrer">
+                <span>Source</span> {data.sourceName || sourceHost(data.source)} <ArrowUpRight />
+              </a>
+            </div>
+            <Notes article={article} />
+            <div class="reader" hidden>
+              <div class="reader-bar">
+                <button type="button" data-close><ArrowLeft /> Back to briefing</button>
+                <a href={`/articles/${id}/`}>Permalink <ExternalLink /></a>
+              </div>
+              <div class="reading" tabindex="0">
+                <div><ArticleBody article={article} /></div>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+      <div class="controls">
+        <button class="read" type="button"><BookOpen /><span>Full article</span></button>
+        {count > 1 && (
+          <div class="stepper">
+            <button type="button" data-step="-1" aria-label="Previous story" title="Previous story (←)">
+              <ChevronLeft />
+            </button>
+            <span class="position" aria-live="polite"><b>{pad(initial + 1)}</b> / {pad(count)}</span>
+            <button type="button" data-step="1" title="Next story (→)">
+              Next story <ArrowRight />
+            </button>
+          </div>
+        )}
+      </div>
+    </section>
+
+    <aside>
+      <div class="camera" role="img" aria-label="16 by 9 face camera overlay area for OBS">
+        <i></i><i></i><i></i><i></i>
+        <Video />
+        <span>Face cam</span>
+        <small>16:9</small>
+      </div>
+      <nav class="rundown" aria-label="Story rundown">
+        <div class="rundown-title">
+          <h2><span class="stripes"></span>The rundown</h2>
+          <span>{count} {count === 1 ? 'story' : 'stories'}</span>
+        </div>
+        <div class="queue">
+          {stories.map(({ article, headline, art }, i) => (
+            <a href={`/articles/${article.id}/`} data-index={i} aria-current={i === initial ? 'true' : undefined}>
+              <span class="number">{pad(i + 1)}</span>
+              <img src={`/art/${art}.webp`} alt="" />
+              <span class="short-title">{headline}</span>
+              {i === initial && <span class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i></span>}
+            </a>
+          ))}
+        </div>
+      </nav>
+    </aside>
+  </div>
+  <Ticker stories={stories} />
+  <noscript>
+    <style is:global>
+      .desk, .feature, .feature article, .reading { display: block; height: auto; overflow: visible; }
+      .feature .reader[hidden] { display: block !important; }
+      .desk .cover, .desk .camera, .desk .reader-bar, .desk .notes, .desk .controls, .ticker { display: none; }
+    </style>
+  </noscript>
+</BaseLayout>
+
+<script src="../scripts/briefing.ts"></script>
