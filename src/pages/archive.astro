@@ -30,7 +30,7 @@ const total = editions.reduce((sum, day) => sum + day.stories.length, 0);
           {stories.map(({ article, headline, art }) => (
             <li data-title={`${article.data.title} ${headline} ${article.data.company} ${article.data.sourceName ?? ''}`.toLowerCase()}>
               <a href={`/articles/${article.id}/`}>
-                <img src={`/art/${art}.webp`} loading="lazy" width="80" height="48" alt="" />
+                <img src={`/art/${art}.webp`} loading="lazy" width="48" height="48" alt="" />
                 {article.data.title}
                 <ArrowUpRight />
               </a>
@@ -103,7 +103,7 @@ const total = editions.reduce((sum, day) => sum + day.stories.length, 0);
   h2 span { margin-left: auto; color: var(--accent); font-size: 14px; letter-spacing: 0; gap: 6px; }
   ul { list-style: none; padding: 0; }
   li { border-top: 1px solid var(--line); color: var(--ink-2); }
-  img { border-radius: 5px; object-fit: cover; object-position: right; }
+  img { border-radius: 5px; }
   a { padding: 16px clamp(12px, 2vw, 24px); font-weight: 570; line-height: 1.38; }
   a:hover { color: var(--accent); }
   a :global(svg) { margin-left: auto; width: 18px; flex: none; }
@@ -112,6 +112,6 @@ const total = editions.reduce((sum, day) => sum + day.stories.length, 0);
     h2 a { font-size: 16px; flex-wrap: wrap; }
     h2 span { font-size: 12px; }
     li :global(svg) { display: none; }
-    img { width: 62px; height: 42px; }
+    img { width: 42px; height: 42px; }
   }
 </style>

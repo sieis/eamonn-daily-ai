@@ -34,22 +34,26 @@
   justify-content: center;
   align-items: flex-start;
   gap: clamp(11px, 2.1vh, 56px);
-  background: black;
+  background:
+    linear-gradient(100deg, #090a0c 12%, transparent 73%),
+    radial-gradient(#ffffff17 1px, transparent 1px) center / 7px 7px,
+    #101114;
   padding-inline: var(--inset);
   container-type: size;
 }
-.cover img, .cover::after {
+.cover img, .cover::before {
   position: absolute;
-  inset: 0;
-  width: 100%;
+  inset: 0 0 0 auto;
+  width: 36%;
   height: 100%;
   z-index: -1;
+  clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%);
 }
-.cover img { object-fit: cover; object-position: 75% 50%; }
-.cover::after {
+.cover img { object-fit: cover; }
+.cover::before {
   content: '';
-  background: linear-gradient(90deg, #0606089c, #04050752 48%, transparent 76%),
-              linear-gradient(0deg, #0b0b0fc7, transparent 32%);
+  transform: translateX(-1.3cqw);
+  background: var(--line);
 }
 .kicker, .badge, .source, .controls, .stepper, .reader-bar, .feature button, .reader-bar a {
   display: flex;
@@ -202,10 +206,8 @@
 .queue a:hover { background: #ffffff09; }
 .queue .number { font: 600 .95em var(--mono); color: var(--ink-3); }
 .queue img {
-  width: 19%;
   height: clamp(2.6em, 14cqh, 3.5em);
-  object-fit: cover;
-  object-position: right;
+  aspect-ratio: 1;
   border-radius: 5px;
   flex: none;
 }
@@ -268,14 +270,14 @@
     min-height: max(245px, 45vw);
     padding-block: 24px;
   }
-  .cover h1 { font-size: clamp(30px, 8cqw, 70px); max-width: 73%; }
+  .cover h1 { font-size: clamp(30px, 8cqw, 70px); max-width: 68%; }
   .cover h1.medium { font-size: clamp(26px, 6cqw, 60px); }
   .cover h1.small, .cover h1.long { font-size: clamp(23px, 5.4cqw, 52px); }
-  .cover img { object-position: 68% center; }
+  .cover img, .cover::before { width: 32%; }
   .camera { display: none; }
   .queue { container-type: normal; }
   .queue a { flex: none; padding-block: 12px; }
-  .queue img { height: auto; aspect-ratio: 16/9; }
+  .queue img { height: 3.2em; }
   .rundown { font-size: 15px; }
   .controls { padding-block: 14px; }
   .stepper { gap: .7em; }
@@ -288,5 +290,4 @@
   .position { display: none; }
   .short-title { -webkit-line-clamp: 3; }
   .queue a { padding-inline: .75em; gap: .6em; }
-  .cover::after { background: linear-gradient(90deg, #000c, #0005 70%, transparent); }
 }
