@@ -1,22 +1,15 @@
 ---
+import { ArrowUpRight } from '@lucide/astro';
 import { render, type CollectionEntry } from 'astro:content';
 import { formatDate, sourceHost } from '../lib/articles';
 
-/**
- * One rendered story — tags, headline, byline, summary and the callout blocks.
- * Shared by the standalone article page and by each panel of a day page, so the
- * two always look the same.
- */
 interface Props {
   article: CollectionEntry<'articles'>;
-  /** 1 on the standalone page; 2 on a day page, where the date owns the h1. */
-  headingLevel?: 1 | 2;
 }
 
-const { article, headingLevel = 1 } = Astro.props;
+const { article } = Astro.props;
 const { data } = article;
 const { Content } = await render(article);
-const Title = `h${headingLevel}` as 'h1' | 'h2';
 
 // Markdown bodies are optional — most articles are frontmatter only.
 const hasBody = Boolean(article.body?.trim());
@@ -29,14 +22,14 @@ const hasBody = Boolean(article.body?.trim());
   {data.formatFit && <span class="chip">{data.formatFit}</span>}
 </div>
 
-<Title class="title">{data.title}</Title>
+<h1 class="title">{data.title}</h1>
 
 <p class="byline">
   <time datetime={data.date.toISOString()}>{formatDate(data.date)}</time>
   <span class="sep" aria-hidden="true">·</span>
   <a href={data.source} target="_blank" rel="noopener noreferrer">
     {data.sourceName ?? sourceHost(data.source)}
-    <span class="arrow" aria-hidden="true">↗</span>
+    <ArrowUpRight size={16} />
   </a>
 </p>
 
@@ -45,7 +38,7 @@ const hasBody = Boolean(article.body?.trim());
 {
   data.keyDetails.length > 0 && (
     <section class="block">
-      <h3>Key details</h3>
+      <h2>Key details</h2>
       <ul class="details">
         {data.keyDetails.map((detail: string) => (
           <li>{detail}</li>
@@ -58,7 +51,7 @@ const hasBody = Boolean(article.body?.trim());
 {
   data.whyItMatters && (
     <section class="block callout">
-      <h3>Why it matters</h3>
+      <h2>Why it matters</h2>
       <p>{data.whyItMatters}</p>
     </section>
   )
@@ -67,7 +60,7 @@ const hasBody = Boolean(article.body?.trim());
 {
   data.consultingAngle && (
     <section class="block callout callout--accent">
-      <h3>The business angle</h3>
+      <h2>The business angle</h2>
       <p>{data.consultingAngle}</p>
     </section>
   )
@@ -84,7 +77,7 @@ const hasBody = Boolean(article.body?.trim());
 <section class="block">
   <a class="btn btn--ghost" href={data.source} target="_blank" rel="noopener noreferrer">
     Read the original at {data.sourceName ?? sourceHost(data.source)}
-    <span class="arrow" aria-hidden="true">↗</span>
+    <ArrowUpRight size={16} />
   </a>
 </section>
 
@@ -97,8 +90,8 @@ const hasBody = Boolean(article.body?.trim());
   }
 
   .title {
-    font-size: clamp(2rem, 4.6vw, 3.1rem);
-    font-weight: 620;
+    font-size: clamp(1.7rem, 3vw, 3.1rem);
+    font-weight: 720;
     letter-spacing: -0.035em;
     line-height: 1.08;
     text-wrap: balance;
@@ -133,9 +126,8 @@ const hasBody = Boolean(article.body?.trim());
   .summary {
     margin-top: 26px;
     padding-left: 20px;
-    border-left: 3px solid transparent;
-    border-image: var(--grad) 1;
-    font-size: clamp(1.05rem, 1.6vw, 1.2rem);
+    border-left: 3px solid var(--accent);
+    font-size: 1.08em;
     line-height: 1.55;
     color: var(--ink-2);
   }
@@ -144,8 +136,8 @@ const hasBody = Boolean(article.body?.trim());
     margin-top: 44px;
   }
 
-  .block h3 {
-    font-size: 13px;
+  .block h2 {
+    font-size: .85em;
     font-weight: 660;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -174,15 +166,14 @@ const hasBody = Boolean(article.body?.trim());
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: var(--grad);
+    background: var(--accent);
   }
 
   .callout {
     padding: 26px;
-    background: var(--bg);
+    background: var(--bg-alt);
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
   }
 
   .callout p {

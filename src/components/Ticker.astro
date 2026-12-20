@@ -1,0 +1,109 @@
+---
+import { Activity, Pause, Play, Radio } from '@lucide/astro';
+import type { Edition } from '../lib/briefing';
+interface Props { stories: Edition['stories'] }
+const { stories } = Astro.props;
+---
+
+<div class="ticker">
+  <div class="label"><Radio />Headlines</div>
+  <div class="window">
+    <div class="track">
+      {Array.from({ length: 2 }, (_, copy) => (
+        <div class="loop" aria-hidden={copy === 1}>
+          {stories.map(({ article, headline }, i) => (
+            <a href={`/articles/${article.id}/`} tabindex="-1" data-index={i}>
+              {headline}<span class="stripes"></span>
+            </a>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+  <button type="button" id="motion" aria-label="Pause motion">
+    <Pause fill="currentColor" /><Play fill="currentColor" />
+  </button>
+  <div class="clock" title="Local time"><Activity /><time>--:--:--</time></div>
+</div>
+
+<script>
+  const clock = document.querySelector<HTMLElement>('.clock time')!;
+  function tick() {
+    clock.textContent = new Date().toTimeString().slice(0, 8);
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  const motion = document.querySelector<HTMLButtonElement>('#motion')!;
+  const preference = matchMedia('(prefers-reduced-motion: reduce)');
+  function pause(value: boolean) {
+    document.body.classList.toggle('paused', value);
+    motion.setAttribute('aria-label', value ? 'Play motion' : 'Pause motion');
+  }
+  pause(preference.matches);
+  motion.addEventListener('click', () => pause(!document.body.classList.contains('paused')));
+  preference.addEventListener('change', () => pause(preference.matches));
+
+  const track = document.querySelector<HTMLElement>('.track')!;
+  new ResizeObserver(() => {
+    track.style.animationDuration = `${track.offsetWidth / 2 / 62}s`;
+  }).observe(track);
+</script>
+
+<style>
+  .ticker, .label, .track, .loop, a, .clock, button {
+    display: flex;
+    align-items: center;
+  }
+  .ticker {
+    position: sticky;
+    bottom: 0;
+    height: var(--ticker);
+    background: var(--accent);
+    color: var(--bg-alt);
+    white-space: nowrap;
+    font-size: clamp(14px, 1.19vw, 27px);
+    font-weight: 710;
+    z-index: 1;
+  }
+  .label, .clock {
+    height: 100%;
+    gap: .6em;
+    flex: none;
+    padding-inline: var(--edge);
+    background: #101113;
+    color: var(--ink);
+    border-top: 1px solid var(--line);
+  }
+  .label {
+    font: 400 1.2em Anton, sans-serif;
+    text-transform: uppercase;
+    color: var(--accent);
+    letter-spacing: .04em;
+    clip-path: polygon(0 0, 100% 0, calc(100% - .75em) 100%, 0 100%);
+  }
+  .clock { font: 700 1.06em var(--mono); padding-left: 1em; }
+  .ticker :global(svg) { width: 1.3em; height: 1.3em; }
+  .clock :global(svg) { color: var(--accent); }
+  button { padding: 0 1em; height: 100%; }
+  button:hover { background: #0001; }
+  button:focus-visible { outline-offset: -4px; outline-color: black; }
+  button :global(svg) { width: 1em; }
+  :global(.paused) button :global(svg:first-child),
+  :global(body:not(.paused)) button :global(svg:last-child) { display: none; }
+  .window { overflow: hidden; flex: 1; }
+  .track {
+    width: max-content;
+    animation: crawl 60s linear infinite;
+  }
+  .loop { min-width: 100vw; }
+  a { height: var(--ticker); padding-left: 1.6em; flex: 1; justify-content: space-around; }
+  a:hover { text-decoration: underline; }
+  .stripes { color: currentColor; margin-left: 1.6em; height: .85em; }
+  :global(.paused) .track, .window:hover .track { animation-play-state: paused; }
+  @keyframes crawl { to { transform: translateX(-50%); } }
+  @media (max-width: 700px) {
+    .clock, .label :global(svg) { display: none; }
+    .label { font-size: 1em; padding-inline: 12px 21px; }
+  }
+</style>

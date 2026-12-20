@@ -1,96 +1,67 @@
 # Daily AI
 
-The home for the daily AI news automation. One page per article, published as a static
-site. The scheduled task opens PRs that drop markdown files into `src/content/articles/`;
-Netlify builds and deploys them.
+A static Astro news site for reading and recording a daily AI briefing. The scheduled
+task opens PRs that add Markdown files to `src/content/articles/`. Netlify builds and
+deploys them.
 
-Built with [Astro](https://astro.build).
+## Recording with OBS
 
-## Running it
+1. Open the homepage, a dated edition or any article. For a recording you want to
+   revisit later, use a dated or article URL so the edition stays the same.
+2. Capture a fullscreen browser at 100% zoom or add the page as an OBS Browser
+   Source. Use a 16:9 viewport such as 1920 × 1080 or 1280 × 720. For a Browser
+   Source, use OBS **Interact** to operate the page.
+3. Add a 16:9 camera source above the page in OBS and align it with the upper-right
+   **Face cam** frame. At 1920 × 1080 the frame is 624 × 351 at approximately
+   (1254, 123). At 1280 × 720 it is 416 × 234 at approximately (836, 82).
+   The site never requests camera access.
+4. Select a rundown item or a moving headline, use the story controls, or press
+   Left/Right to change stories. When a section tab has focus, Left/Right changes
+   sections instead. Long notes and full articles scroll inside the left pane.
+   Press Escape or use **Back to briefing** to close the full article.
+5. Source links open in a new tab in a regular browser. Pause the ticker and
+   activity bars with the pause button. They start paused for reduced motion.
+   The clock shows browser-local time. The edition date follows the article data in UTC.
+
+On phones and small windows the layout stacks for reading and hides the camera frame.
+
+## Running locally
 
 ```bash
-npm install
+npm ci
 npm run dev       # http://localhost:4321
 npm run build     # static output in dist/
 npm run preview   # serve the built site locally
 ```
 
-That is the whole workflow. There is no database, no CMS, and no server — the site is
-plain HTML by the time it reaches Netlify.
+## Routes
 
-## What's here
+| Page | Route | Content |
+| --- | --- | --- |
+| Home | `/` | Latest published edition |
+| Day | `/days/YYYY-MM-DD/` | Briefing and rundown for that day |
+| Article | `/articles/<slug>/` | Same broadcast layout, starting on the linked article |
+| Archive | `/archive/` | Search stories, sources, companies and dates, or open a whole edition |
+| About | `/about/` | Host introduction, video and consulting links |
 
-| Page                  | Route                | What it does                                                        |
-| --------------------- | -------------------- | ------------------------------------------------------------------- |
-| Home                  | `/`                  | Hero + the 12 most recent **days** as cards, each listing that day's headlines. |
-| Day                   | `/days/YYYY-MM-DD/`  | Every story from one day. Pills on the left, one story in the body.  |
-| Article               | `/articles/<slug>/`  | One page per story, generated from the markdown frontmatter.         |
-| Archive               | `/archive/`          | Every article by title, grouped by year, with keyword search.        |
+Dated links with a story hash, such as `/days/YYYY-MM-DD/#<slug>`, still open the
+specified story. The date arrows skip days without stories.
 
-The homepage is a card per *day*, not per story. Clicking one opens that day's page, where
-the story pills in the left rail switch the body between the day's articles — one at a
-time, in the same format the standalone article page uses. The selected story is written
-to the URL hash, so `/days/2026-08-18/#2026-08-18-some-slug` deep-links straight to it.
+## Publishing and editing
 
-The archive search filters titles client-side with plain JavaScript — no search index to
-build or keep in sync. It will comfortably handle a few thousand entries.
+See [CONTENT.md](./CONTENT.md) for the frontmatter schema and its mapping to
+the AI News Tracker. The build validates each file. Articles with identical
+timestamps are ordered by priority and then slug. The first suggested title is
+the on-screen headline, falling back to the original title. **Full article**
+always shows the original title, details and any Markdown body.
 
-## Adding articles
-
-See **[CONTENT.md](./CONTENT.md)** — file naming, the full frontmatter schema, and how each
-field maps back to the 🗞️ AI News Tracker Notion database.
-
-The short version: add `src/content/articles/YYYY-MM-DD-some-slug.md` with the right
-frontmatter and open a PR. Bad frontmatter fails the build with the offending file named,
-so a broken PR can't silently publish a broken page.
-
-## Layout
-
-```
-src/
-  content/articles/     # one markdown file per article — this is the whole "database"
-  content.config.ts     # frontmatter schema (edit here to add a field)
-  pages/                # index.astro, archive.astro, days/[date].astro, articles/[...slug].astro
-  components/           # Header, Footer, DayCard, ArticleBody
-  layouts/BaseLayout.astro
-  lib/articles.ts       # sorting, day grouping, date formatting, source-domain helper
-  styles/global.css     # design tokens + shared styles
-  site.config.ts        # title, tagline, CTA text, social links
-public/favicon.svg
-public/eamonn-cottrell.jpg   # hero headshot (see below)
-```
-
-## Editing the site itself
-
-- **Title, tagline, CTA copy, social links** → `src/site.config.ts`
-- **Hero intro video** → `intro.videoId` in `src/site.config.ts` (just the YouTube id)
-- **Headshot** (in the "Work with me" CTA) → replace `public/eamonn-cottrell.jpg`, or point
-  `site.authorPhoto` at a different file in `public/`. It is cropped to a circle, so a
-  square source looks best.
-- **Colors, fonts, spacing, radii** → the `:root` tokens at the top of `src/styles/global.css`
-- **The brand palette** → the five hex values at the top of `src/styles/global.css`. Every
-  gradient, chip, link, border, button glow and focus ring is mixed off them, so the site
-  recolors from that one block. `public/favicon.svg` carries the same gradient by hand.
-- **Adding a frontmatter field** → `src/content.config.ts`, then render it in
-  `src/components/ArticleBody.astro` (shared by the day page and the article page)
-
-## Design
-
-The brand palette: deep muted green (`#173f35`) into a secondary green (`#2f6657`) carrying
-every accent, on a warm off-white canvas (`#f6f5f0`) with near-black ink (`#151a18`). A warm
-orange (`#d97941`) appears sparingly — today only on the high-priority chip. Inter with tight
-tracking on the headlines, rounded cards that lift on hover. Content fades up as it scrolls
-into view, and the whole thing respects `prefers-reduced-motion`. Inspired by
-[jitter.video](https://jitter.video).
-
-## Deploying to Netlify
-
-`netlify.toml` is already set up:
-
-- Build command: `npm run build`
-- Publish directory: `dist`
-- Node: 22
-
-Point Netlify at this repo and it will pick that up with no further configuration. Once
-the real domain exists, update `site` in `astro.config.mjs` so canonical URLs and OG tags
-are correct.
+- `src/lib/briefing.ts` prepares editions and selects reusable topic illustrations
+  from `public/art/`. These are generated editorial illustrations, not photographs
+  documenting the reported events. No image service runs at build time.
+- `src/components/Briefing.astro`, `Notes.astro`, `Ticker.astro` and
+  `src/scripts/briefing.ts` handle the shared broadcast view.
+- `src/styles/global.css` and `src/styles/briefing.css` set the palette,
+  typography, spacing and recording layout.
+- `src/site.config.ts` holds author details, video ID, social links and CTA.
+- `netlify.toml` uses Node 22, `npm run build` and the `dist` publish directory.
+  Update the site URL in `astro.config.mjs` if the production domain changes.

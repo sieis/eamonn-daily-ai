@@ -31,7 +31,7 @@ section on the article page.
 ---
 title: 'Headline in title case'
 date: 2026-08-17
-summary: 'One or two sentences. Shows on the card and as the lead on the article page.'
+summary: 'One or two sentences. Leads the briefing and full article.'
 source: 'https://example.com/the-original-story'
 sourceName: 'TechCrunch'
 company: 'Industry/Other'
@@ -55,7 +55,7 @@ suggestedTitles:
 | ------------------ | -------- | --------------------------------------------------------------------------------- |
 | `title`            | yes      | The headline.                                                                      |
 | `date`             | yes      | `YYYY-MM-DD`. Drives sort order everywhere.                                        |
-| `summary`          | yes      | Card text + article lead. Cards clamp to ~4 lines, so keep it tight.               |
+| `summary`          | yes      | Briefing summary and full article lead. Keep it short for recording.               |
 | `source`           | yes      | Full URL to the original story. Must be a valid URL or the build fails.            |
 | `sourceName`       | no       | Display name, e.g. `TechCrunch`. Falls back to the domain.                         |
 | `company`          | no       | `Anthropic` · `OpenAI` · `Google` · `Open Source` · `Industry/Other` (default).     |
@@ -65,7 +65,7 @@ suggestedTitles:
 | `keyDetails`       | no       | List of strings. Renders as the bulleted "Key details" block.                      |
 | `whyItMatters`     | no       | Renders as the "Why it matters" callout.                                           |
 | `consultingAngle`  | no       | Renders as the accented "The business angle" callout.                              |
-| `suggestedTitles`  | no       | List of strings. Stored but not displayed — kept for your own use.                 |
+| `suggestedTitles`  | no       | First entry is the public broadcast headline. Falls back to `title`.                 |
 | `draft`            | no       | `true` hides it from production builds. Defaults to `false`.                       |
 
 ## Mapping from the Notion AI News Tracker

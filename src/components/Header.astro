@@ -1,119 +1,139 @@
 ---
-import { site, cta } from '../site.config';
+import { Archive, CalendarDays, ChevronLeft, ChevronRight, Maximize, Minimize } from '@lucide/astro';
+import type { Edition } from '../lib/briefing';
+import { site } from '../site.config';
 
-const path = Astro.url.pathname;
-const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
-
-const links = [
-  { label: 'Today', href: '/' },
-  { label: 'Archive', href: '/archive' },
-];
+interface Props { edition?: Edition }
+const { edition } = Astro.props;
+const dateLabel = edition?.date.toLocaleDateString('en-US', {
+  weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
+});
 ---
 
-<header class="site-header">
-  <div class="wrap bar">
-    <a class="brand" href="/">
-      <span class="mark" aria-hidden="true"></span>
-      <span class="name">{site.title}</span>
+<header class="masthead">
+  <div class="identity">
+    <a class="wordmark" href="/" aria-label={site.title}>
+      <span class="stripes"></span>DAILY<span>AI</span>
     </a>
-
-    <nav class="nav" aria-label="Main">
-      {
-        links.map((link) => (
-          <a
-            href={link.href}
-            class:list={['nav-link', { 'is-active': isActive(link.href) }]}
-            aria-current={isActive(link.href) ? 'page' : undefined}
-          >
-            {link.label}
-          </a>
-        ))
-      }
+    <a class="host" href="/about/">
+      <img src={site.authorPhoto} alt="" width="32" height="32" />
+      {site.author}
+    </a>
+  </div>
+  {edition && (
+    <nav aria-label="Daily editions">
+      <a href={edition.older && `/days/${edition.older}/`} aria-label="Previous edition"
+        aria-disabled={!edition.older}><ChevronLeft /></a>
+      <a class="date" href="/archive/" title="Browse all editions">
+        <CalendarDays /><time datetime={edition.key}>{dateLabel}</time>
+      </a>
+      <a href={edition.newer && `/days/${edition.newer}/`} aria-label="Next edition"
+        aria-disabled={!edition.newer}><ChevronRight /></a>
     </nav>
-
-    <a
-      class="btn btn--primary header-cta"
-      href={cta.buttonHref}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      {cta.buttonLabel}
-      <span class="arrow" aria-hidden="true">→</span>
-    </a>
+  )}
+  <div class="tools">
+    {!edition && <a href="/">Latest briefing</a>}
+    <a href="/archive/" aria-label="Archive"><Archive /><span>Archive</span></a>
+    {edition && (
+      <button type="button" id="fullscreen" aria-label="Fullscreen" hidden>
+        <Maximize /><Minimize /><span>Fullscreen</span>
+      </button>
+    )}
   </div>
 </header>
 
+<script>
+  const button = document.querySelector<HTMLButtonElement>('#fullscreen');
+  if (button && document.fullscreenEnabled) {
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    });
+    document.addEventListener('fullscreenchange', () => {
+      const label = document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen';
+      button.setAttribute('aria-label', label);
+      button.querySelector('span')!.textContent = label;
+    });
+  }
+</script>
+
 <style>
-  .site-header {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    background: color-mix(in srgb, var(--bg-alt) 82%, transparent);
-    backdrop-filter: saturate(180%) blur(14px);
+  .masthead, .identity, .host, nav, a, .tools, button {
+    display: flex;
+    align-items: center;
+  }
+  .masthead {
+    justify-content: space-between;
+    padding: 0 var(--edge);
+    height: var(--header);
     border-bottom: 1px solid var(--line);
+    font-size: clamp(14px, 1.05vw, 21px);
+    font-weight: 600;
+    background: #0d0e10;
   }
-
-  .bar {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    height: 68px;
+  a, button {
+    gap: .6em;
+    min-height: 36px;
+    justify-content: center;
   }
-
-  .brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    font-weight: 640;
-    font-size: 17px;
-    letter-spacing: -0.03em;
-    margin-right: auto;
+  a:hover { color: var(--accent); }
+  .wordmark {
+    font: 400 clamp(32px, 2.65vw, 66px)/1 Anton, sans-serif;
+    transform: skew(-10deg);
+    gap: 0;
+    letter-spacing: -.02em;
   }
-
-  .mark {
-    width: 22px;
-    height: 22px;
-    border-radius: 7px;
-    background: var(--grad);
-    box-shadow: 0 4px 12px var(--accent-glow);
-    transition: transform 0.35s var(--ease);
-  }
-
-  .brand:hover .mark {
-    transform: rotate(-12deg) scale(1.08);
-  }
-
-  .nav {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-
-  .nav-link {
-    padding: 7px 14px;
-    border-radius: 999px;
-    font-size: 14.5px;
-    font-weight: 550;
+  .wordmark span:last-child { color: var(--accent); margin-left: .1em; }
+  .stripes { font-size: .86em; margin-right: .23em; }
+  .host {
+    margin-left: 1.6em;
+    padding-left: 1.4em;
+    border-left: 1px solid var(--line-strong);
     color: var(--ink-2);
-    transition:
-      color 0.2s var(--ease),
-      background 0.2s var(--ease);
+    font-size: .92em;
   }
-
-  .nav-link:hover {
-    color: var(--ink);
-    background: color-mix(in srgb, var(--ink) 6%, transparent);
+  .host img { border-radius: 50%; width: 2.15em; height: 2.15em; }
+  nav {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    gap: .7em;
   }
-
-  .nav-link.is-active {
-    color: var(--ink);
-    background: var(--bg);
-    box-shadow: var(--shadow-sm);
+  nav a:not(.date) {
+    width: 2.3em;
+    aspect-ratio: 1;
+    border-radius: 6px;
+    color: var(--ink-2);
   }
-
-  @media (max-width: 640px) {
-    .header-cta {
-      display: none;
-    }
+  nav a[aria-disabled="true"] { opacity: .32; }
+  nav a:not(.date)[href]:hover { background: var(--line); color: white; }
+  .date { font-size: 1.1em; letter-spacing: -.025em; }
+  .tools { gap: 1.6em; }
+  .masthead :global(svg) { width: 1.3em; height: 1.3em; }
+  .date :global(svg) { color: var(--accent); width: 1.15em; }
+  button {
+    padding: .64em 1em;
+    background: var(--accent);
+    color: #0c0d0f;
+    border-radius: 6px;
+    font-weight: 700;
+  }
+  button:hover { background: #dfff79; }
+  button :global(svg:nth-child(2)), :global(:fullscreen) button :global(svg:first-child) { display: none; }
+  :global(:fullscreen) button :global(svg:nth-child(2)) { display: block; }
+  @media (max-width: 1100px) {
+    .host { display: none; }
+  }
+  @media (max-width: 800px) {
+    .masthead { height: auto; min-height: 64px; flex-wrap: wrap; padding-block: 12px; }
+    .tools { gap: 1em; }
+    nav { order: 3; width: 100%; justify-content: space-between; position: static; transform: none; margin-top: 10px; }
+    .wordmark { font-size: 28px; }
+    .tools button span { display: none; }
+    .tools button { padding: .65em; }
+  }
+  @media (max-width: 390px) {
+    .tools a span { display: none; }
   }
 </style>
