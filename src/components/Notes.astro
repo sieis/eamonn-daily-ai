@@ -101,6 +101,7 @@ const sections = [
       shine.style.top = `${(notes.querySelector('[role=tablist]') as HTMLElement).offsetHeight}px`;
       shine.addEventListener('animationend', () => shine.remove());
       notes.append(shine);
+      document.dispatchEvent(new Event('shimmer'));
     }
 
     tabs.forEach((tab, i) => {
