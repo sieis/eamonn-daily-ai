@@ -48,9 +48,9 @@
   gap: clamp(11px, 2.1vh, 56px);
   background:
     radial-gradient(ellipse 55% 85% at 8% 100%, color-mix(in srgb, var(--story) 16%, transparent), transparent),
-    linear-gradient(100deg, #090a0c 12%, transparent 73%),
+    linear-gradient(100deg, rgb(9 10 12 / .62) 12%, transparent 73%),
     radial-gradient(#ffffff17 1px, transparent 1px) center / 7px 7px,
-    rgb(16 17 20 / .7);
+    rgb(16 17 20 / .3);
   padding-inline: var(--inset);
   container-type: size;
 }
@@ -288,7 +288,7 @@ body[data-tone="4"] { --story: #ff7a6b; --story-2: #ffd84d; }
   width: 70vmax;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 26%, transparent), transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 32%, transparent), transparent);
   animation: drift 31s ease-in-out infinite alternate;
   will-change: transform;
 }
@@ -303,7 +303,28 @@ body[data-tone="4"] { --story: #ff7a6b; --story-2: #ffd84d; }
   70% { transform: translate(-2vmax, 6vmax) scale(.94); }
   100% { transform: translate(6vmax, -5vmax) scale(1.08); }
 }
-.feature, .rundown { background: rgb(20 21 24 / .78); }
+/* Glass cards: see-through enough for the colour behind to show, with a
+   light sheen and a bright top edge. No backdrop blur: the layer behind moves
+   every frame, and blurring it would cost the smooth resize. */
+.feature, .rundown {
+  background: rgb(17 18 21 / .5);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .1),
+    inset 0 0 0 1px rgb(255 255 255 / .03),
+    0 24px 60px -24px rgb(0 0 0 / .7);
+}
+/* The sheen gets its own layer so resizing the cover doesn't repaint it. */
+.feature::after, .rundown::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(150deg, rgb(255 255 255 / .07), rgb(255 255 255 / .015) 35%, transparent 60%);
+  will-change: transform;
+}
+.rundown { isolation: isolate; }
+.rundown { border-color: rgb(255 255 255 / .1); }
 .glint {
   position: absolute;
   inset: 0;
