@@ -22,15 +22,18 @@ const sections = [
   </div>
   {sections.map(({ text }, i) => (
     <div role="tabpanel" aria-labelledby={`${id}-tab-${i}`} tabindex="0" hidden={i !== 0}>
-      {Array.isArray(text) ? <ul>{text.map((item) => <li>{item}</li>)}</ul> : <p class:list={{ dense: i === 0 && text && text.length > 410 }}>{text}</p>}
+      {Array.isArray(text) ? <ul>{text.map((item) => <li>{item}</li>)}</ul> : <p>{text}</p>}
     </div>
   ))}
 </div>
 
 <script>
-  // On the desktop layout, shrink a section's text a little when it would
-  // otherwise need scrolling, so the whole section is on screen while recording.
+  // On the desktop layout the cover grows or shrinks to leave the open section
+  // exactly the room its text needs, between 22% and 61% of the card. Text that
+  // still doesn't fit at the smallest cover is scaled down a little.
   const desktop = matchMedia('(min-width: 901px) and (min-height: 520px)');
+  const MIN = .22, MAX = .61;
+
   function fit(panel: HTMLElement) {
     if (panel.hidden) return;
     let scale = 1;
@@ -40,12 +43,39 @@ const sections = [
       panel.style.setProperty('--fit', String(scale));
     }
   }
+
+  function layout(article: HTMLElement) {
+    const panel = article.querySelector<HTMLElement>('.notes [role=tabpanel]:not([hidden])');
+    const tablist = article.querySelector<HTMLElement>('.notes [role=tablist]');
+    const height = article.clientHeight;
+    if (!panel || !tablist || !height || !desktop.matches || article.classList.contains('expanded')) {
+      article.style.removeProperty('--cover');
+      return;
+    }
+    panel.style.setProperty('--fit', '1');
+    const style = getComputedStyle(panel);
+    const needed = tablist.offsetHeight + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom)
+      + (panel.firstElementChild as HTMLElement).offsetHeight + 14;
+    const cover = Math.round(Math.min(MAX * height, Math.max(MIN * height, height - needed)));
+    const first = !article.style.getPropertyValue('--cover');
+    if (first) article.style.transition = 'none';
+    article.style.setProperty('--cover', `${cover}px`);
+    article.classList.toggle('focus', cover < .42 * height);
+    if (first) requestAnimationFrame(() => article.style.removeProperty('transition'));
+    fit(panel);
+    setTimeout(() => fit(panel), 560);
+  }
+
   const fitter = new ResizeObserver((entries) => entries.forEach(({ target }) => fit(target as HTMLElement)));
+  // Fires when a story is shown and when the window changes size.
+  const sizer = new ResizeObserver((entries) => entries.forEach(({ target }) => layout(target as HTMLElement)));
 
   for (const notes of document.querySelectorAll('.notes')) {
     const tabs = [...notes.querySelectorAll<HTMLButtonElement>('[role=tab]')];
     const panels = notes.querySelectorAll<HTMLElement>('[role=tabpanel]');
     panels.forEach((panel) => fitter.observe(panel));
+    const article = notes.closest('article');
+    if (article) sizer.observe(article);
 
     function select(index: number) {
       tabs.forEach((tab, i) => {
@@ -53,10 +83,8 @@ const sections = [
         tab.tabIndex = i === index ? 0 : -1;
         panels[i].hidden = i !== index;
       });
-      // The briefing compacts its cover while a detail section is open.
-      const article = notes.closest('article');
       if (article) {
-        article.classList.toggle('focus', index > 0);
+        layout(article);
         if (!article.hidden) document.body.style.setProperty('--tone', tabs[index].style.getPropertyValue('--t'));
       }
       tabs[index].scrollIntoView({ inline: 'nearest', block: 'nearest' });
@@ -140,10 +168,7 @@ const sections = [
     [role=tabpanel]:not([hidden]) { animation: panel .45s cubic-bezier(.2, .7, .2, 1); }
     @keyframes panel { from { opacity: 0; transform: translateY(.6em); } }
   }
-  @media (min-width: 901px) {
-    .dense { font-size: .94em; line-height: 1.42; }
-  }
-  [role=tabpanel] > :not(.dense) { font-size: calc(var(--fit, 1) * 1em); }
+  [role=tabpanel] > * { font-size: calc(var(--fit, 1) * 1em); }
   ul { padding-left: 1.1em; }
   li { padding: 0 0 .55em .2em; }
   li::marker { color: var(--tone, var(--accent)); }

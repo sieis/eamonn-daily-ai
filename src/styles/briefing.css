@@ -312,10 +312,10 @@ body[data-tone="4"] { --story: #ff7a6b; --story-2: #ffd84d; }
   .glint { display: none; }
 }
 
-/* Detail tabs slide the cover up so the whole section fits on screen. */
+/* The cover resizes (see Notes.astro) so the open section fits with no dead space. */
 @media (min-width: 901px) and (min-height: 520px) {
   .feature article { transition: grid-template-rows .5s cubic-bezier(.2, .7, .2, 1); }
-  .feature article.focus { grid-template-rows: minmax(0, 23%) minmax(0, 1fr); }
+  .feature article { grid-template-rows: minmax(0, var(--cover, 61%)) minmax(0, 1fr); }
   .focus .cover { gap: clamp(6px, 1.2vh, 26px); }
   .focus .cover h1, .focus .cover h1[class] { max-width: 62%; font-size: min(3.7cqw, 22cqh); }
   .focus .source { display: none; }
