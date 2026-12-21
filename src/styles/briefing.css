@@ -50,7 +50,7 @@
     radial-gradient(ellipse 55% 85% at 8% 100%, color-mix(in srgb, var(--story) 16%, transparent), transparent),
     linear-gradient(100deg, #090a0c 12%, transparent 73%),
     radial-gradient(#ffffff17 1px, transparent 1px) center / 7px 7px,
-    #101114;
+    rgb(16 17 20 / .7);
   padding-inline: var(--inset);
   container-type: size;
 }
@@ -258,7 +258,8 @@
 .paused .equalizer i { animation-play-state: paused; }
 
 /* Colour cues: --story and --story-2 change with each story, --tone with each
-   notes tab. Soft clouds of those colours drift behind every section. */
+   notes tab. A fixed layer of those colours drifts behind the desk. */
+@property --cover { syntax: '<length>'; inherits: true; initial-value: 400px; }
 @property --story { syntax: '<color>'; inherits: true; initial-value: #ceff36; }
 @property --story-2 { syntax: '<color>'; inherits: true; initial-value: #8f7bff; }
 @property --tone { syntax: '<color>'; inherits: true; initial-value: #8f7bff; }
@@ -276,28 +277,33 @@ body[data-tone="2"] { --story: #ffb340; --story-2: #ff6b6b; }
 body[data-tone="3"] { --story: #b48cff; --story-2: #ff6fc2; }
 body[data-tone="4"] { --story: #ff7a6b; --story-2: #ffd84d; }
 
-.rundown { position: relative; isolation: isolate; }
-.cloud {
+.rundown { position: relative; }
+
+/* One fixed layer of drifting colour sits behind the whole desk, with a blob
+   under each section. It never changes size, so it never slows the layout
+   animations; the cards above it are slightly see-through. */
+.sky { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.sky i {
   position: absolute;
-  inset: -35%;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(closest-side at 28% 38%, color-mix(in srgb, var(--c1) 24%, transparent), transparent),
-    radial-gradient(closest-side at 72% 62%, color-mix(in srgb, var(--c2) 18%, transparent), transparent),
-    radial-gradient(closest-side at 55% 20%, color-mix(in srgb, var(--c1) 10%, transparent), transparent);
-  animation: cloud 34s ease-in-out infinite alternate;
+  width: 70vmax;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 26%, transparent), transparent);
+  animation: drift 31s ease-in-out infinite alternate;
   will-change: transform;
 }
-.feature > .cloud { animation-duration: 27s; animation-delay: -9s; }
-.rundown .cloud { inset: -50%; opacity: .7; animation-duration: 41s; animation-delay: -17s; }
-.paused .cloud { animation-play-state: paused; }
-@keyframes cloud {
-  0% { transform: translate(-8%, -5%) rotate(0deg) scale(1); }
-  35% { transform: translate(6%, 4%) rotate(9deg) scale(1.08); }
-  70% { transform: translate(-3%, 7%) rotate(-7deg) scale(.96); }
-  100% { transform: translate(7%, -6%) rotate(4deg) scale(1.12); }
+.sky i:nth-child(1) { --c: var(--story); left: -22vmax; top: -30vmax; }
+.sky i:nth-child(2) { --c: var(--tone); left: 5vw; top: 30vh; animation-duration: 26s; animation-delay: -8s; }
+.sky i:nth-child(3) { --c: var(--story-2); right: -25vmax; top: 25vh; animation-duration: 37s; animation-delay: -15s; }
+.sky i:nth-child(4) { --c: var(--tone-1); left: 30vw; top: -35vmax; width: 50vmax; animation-duration: 43s; animation-delay: -21s; opacity: .6; }
+.paused .sky i { animation-play-state: paused; }
+@keyframes drift {
+  0% { transform: translate(-6vmax, -4vmax) scale(1); }
+  35% { transform: translate(5vmax, 3vmax) scale(1.1); }
+  70% { transform: translate(-2vmax, 6vmax) scale(.94); }
+  100% { transform: translate(6vmax, -5vmax) scale(1.08); }
 }
+.feature, .rundown { background: rgb(20 21 24 / .78); }
 .glint {
   position: absolute;
   inset: 0;
@@ -314,11 +320,22 @@ body[data-tone="4"] { --story: #ff7a6b; --story-2: #ffd84d; }
 
 /* The cover resizes (see Notes.astro) so the open section fits with no dead space. */
 @media (min-width: 901px) and (min-height: 520px) {
-  .feature article { transition: grid-template-rows .5s cubic-bezier(.2, .7, .2, 1); }
-  .feature article { grid-template-rows: minmax(0, var(--cover, 61%)) minmax(0, 1fr); }
-  .focus .cover { gap: clamp(6px, 1.2vh, 26px); }
-  .focus .cover h1, .focus .cover h1[class] { max-width: 62%; font-size: min(3.7cqw, 22cqh); }
-  .focus .source { display: none; }
+  /* One animated length drives the row split, headline size and spacing, so
+     every frame is in step. */
+  .feature article.sized {
+    grid-template-rows: minmax(0, var(--cover)) minmax(0, 1fr);
+    transition: --cover .55s cubic-bezier(.25, .8, .25, 1);
+  }
+  .sized .cover { gap: min(2.1vh, calc(var(--cover) * .05)); }
+  .sized .cover h1 {
+    font-size: min(var(--cw), max(calc(var(--cover) * var(--ch)), min(3.7cqw, calc(var(--cover) * .22))));
+  }
+  .sized .cover h1.large { --cw: 7.55cqw; --ch: .183; }
+  .sized .cover h1.medium { --cw: 6cqw; --ch: .148; }
+  .sized .cover h1.small { --cw: 5.1cqw; --ch: .12; }
+  .sized .cover h1.long { --cw: 4.4cqw; --ch: .11; }
+  .sized .source { max-height: 2em; transition: opacity .3s, max-height .55s cubic-bezier(.25, .8, .25, 1); }
+  .sized.focus .source { opacity: 0; max-height: 0; overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -343,7 +360,7 @@ body[data-tone="4"] { --story: #ff7a6b; --story-2: #ffd84d; }
   @keyframes flash { from { background: color-mix(in srgb, var(--story) 30%, transparent); } }
 }
 @media (prefers-reduced-motion: reduce) {
-  body, .feature article { transition: none !important; }
+  body, .feature article, .feature article.sized { transition: none !important; }
 }
 @media (min-aspect-ratio: 17/10), (max-height: 740px) {
   .controls { padding-block: .8em; margin-top: .75em; }

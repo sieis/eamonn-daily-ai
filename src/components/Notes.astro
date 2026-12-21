@@ -34,46 +34,45 @@ const sections = [
   const desktop = matchMedia('(min-width: 901px) and (min-height: 520px)');
   const MIN = .22, MAX = .61;
 
-  function fit(panel: HTMLElement) {
-    if (panel.hidden) return;
-    let scale = 1;
-    panel.style.setProperty('--fit', '1');
-    while (desktop.matches && scale > .72 && panel.scrollHeight > panel.clientHeight + 1) {
-      scale -= .03;
-      panel.style.setProperty('--fit', String(scale));
-    }
-  }
-
+  // Everything is measured up front, so the slide itself only animates one
+  // value (--cover) and nothing re-measures mid-animation.
   function layout(article: HTMLElement) {
     const panel = article.querySelector<HTMLElement>('.notes [role=tabpanel]:not([hidden])');
     const tablist = article.querySelector<HTMLElement>('.notes [role=tablist]');
     const height = article.clientHeight;
     if (!panel || !tablist || !height || !desktop.matches || article.classList.contains('expanded')) {
-      article.style.removeProperty('--cover');
+      article.classList.remove('sized');
       return;
     }
-    panel.style.setProperty('--fit', '1');
+    const content = panel.firstElementChild as HTMLElement;
     const style = getComputedStyle(panel);
-    const needed = tablist.offsetHeight + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom)
-      + (panel.firstElementChild as HTMLElement).offsetHeight + 14;
-    const cover = Math.round(Math.min(MAX * height, Math.max(MIN * height, height - needed)));
-    const first = !article.style.getPropertyValue('--cover');
+    const chrome = tablist.offsetHeight + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + 14;
+    panel.style.setProperty('--fit', '1');
+    const cover = Math.round(Math.min(MAX * height, Math.max(MIN * height, height - chrome - content.offsetHeight)));
+    let scale = 1;
+    while (scale > .72 && content.offsetHeight > height - cover - chrome) {
+      scale -= .03;
+      panel.style.setProperty('--fit', String(scale));
+    }
+    const first = !article.classList.contains('sized');
     if (first) article.style.transition = 'none';
+    article.classList.add('sized');
     article.style.setProperty('--cover', `${cover}px`);
     article.classList.toggle('focus', cover < .42 * height);
-    if (first) requestAnimationFrame(() => article.style.removeProperty('transition'));
-    fit(panel);
-    setTimeout(() => fit(panel), 560);
+    if (first) requestAnimationFrame(() => requestAnimationFrame(() => article.style.removeProperty('transition')));
   }
 
-  const fitter = new ResizeObserver((entries) => entries.forEach(({ target }) => fit(target as HTMLElement)));
   // Fires when a story is shown and when the window changes size.
-  const sizer = new ResizeObserver((entries) => entries.forEach(({ target }) => layout(target as HTMLElement)));
+  const lastHeight = new WeakMap<Element, number>();
+  const sizer = new ResizeObserver((entries) => entries.forEach(({ target, contentRect }) => {
+    if (lastHeight.get(target) === contentRect.height && contentRect.height) return;
+    lastHeight.set(target, contentRect.height);
+    layout(target as HTMLElement);
+  }));
 
   for (const notes of document.querySelectorAll('.notes')) {
     const tabs = [...notes.querySelectorAll<HTMLButtonElement>('[role=tab]')];
     const panels = notes.querySelectorAll<HTMLElement>('[role=tabpanel]');
-    panels.forEach((panel) => fitter.observe(panel));
     const article = notes.closest('article');
     if (article) sizer.observe(article);
 

@@ -31,16 +31,15 @@ const pad = (n: number) => String(n).padStart(2, '0');
   description={isArticle ? current.summary : `AI news and analysis for ${formatDate(date)}.`}
 >
   <Topline stories={stories} initial={initial} />
+  <div class="sky" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div class="desk">
     <section class="feature" aria-label="Featured story" data-initial={initial} data-day={edition.key}>
-      <div class="cloud" style="--c1: var(--tone); --c2: var(--story)"></div>
       {stories.map(({ article, headline, art }, i) => {
         const { data, id } = article;
         const size = headline.length > 98 ? 'long' : headline.length > 76 ? 'small' : headline.length > 48 ? 'medium' : 'large';
         return (
           <article data-story={id} hidden={i !== initial}>
             <div class="cover">
-              <div class="cloud" style="--c1: var(--story); --c2: var(--tone)"></div>
               <div class="art" aria-hidden="true">
                 <div class="art-track">
                   {Array.from({ length: 6 }, (_, copy) => (
@@ -96,7 +95,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
         <small>16:9</small>
       </div>
       <nav class="rundown" aria-label="Story rundown">
-        <div class="cloud" style="--c1: var(--story-2); --c2: #3ee6ff"></div>
         <div class="rundown-title">
           <h2><span class="stripes"></span>The rundown</h2>
           <span>{count} {count === 1 ? 'story' : 'stories'}</span>
