@@ -5,17 +5,17 @@ import type { CollectionEntry } from 'astro:content';
 interface Props { article: CollectionEntry<'articles'> }
 const { id, data } = Astro.props.article;
 const sections = [
-  { name: 'Summary', icon: TextAlignStart, text: data.summary },
-  { name: 'Key details', icon: ListChecks, text: data.keyDetails },
-  { name: 'Why it matters', icon: Lightbulb, text: data.whyItMatters },
-  { name: 'Business angle', icon: BriefcaseBusiness, text: data.consultingAngle },
+  { name: 'Summary', icon: TextAlignStart, text: data.summary, tone: 'var(--story-2)' },
+  { name: 'Key details', icon: ListChecks, text: data.keyDetails, tone: 'var(--tone-1)' },
+  { name: 'Why it matters', icon: Lightbulb, text: data.whyItMatters, tone: 'var(--tone-2)' },
+  { name: 'Business angle', icon: BriefcaseBusiness, text: data.consultingAngle, tone: 'var(--tone-3)' },
 ].filter(({ text }) => text?.length);
 ---
 
 <div class="notes">
   <div role="tablist" aria-label="Story sections">
-    {sections.map(({ name, icon: Icon }, i) => (
-      <button type="button" role="tab" id={`${id}-tab-${i}`} aria-selected={i === 0} tabindex={i === 0 ? 0 : -1}>
+    {sections.map(({ name, icon: Icon, tone }, i) => (
+      <button type="button" role="tab" style={`--t: ${tone}`} id={`${id}-tab-${i}`} aria-selected={i === 0} tabindex={i === 0 ? 0 : -1}>
         <Icon />{name}
       </button>
     ))}
@@ -28,9 +28,24 @@ const sections = [
 </div>
 
 <script>
+  // On the desktop layout, shrink a section's text a little when it would
+  // otherwise need scrolling, so the whole section is on screen while recording.
+  const desktop = matchMedia('(min-width: 901px) and (min-height: 520px)');
+  function fit(panel: HTMLElement) {
+    if (panel.hidden) return;
+    let scale = 1;
+    panel.style.setProperty('--fit', '1');
+    while (desktop.matches && scale > .72 && panel.scrollHeight > panel.clientHeight + 1) {
+      scale -= .03;
+      panel.style.setProperty('--fit', String(scale));
+    }
+  }
+  const fitter = new ResizeObserver((entries) => entries.forEach(({ target }) => fit(target as HTMLElement)));
+
   for (const notes of document.querySelectorAll('.notes')) {
     const tabs = [...notes.querySelectorAll<HTMLButtonElement>('[role=tab]')];
     const panels = notes.querySelectorAll<HTMLElement>('[role=tabpanel]');
+    panels.forEach((panel) => fitter.observe(panel));
 
     function select(index: number) {
       tabs.forEach((tab, i) => {
@@ -41,9 +56,8 @@ const sections = [
       // The briefing compacts its cover while a detail section is open.
       const article = notes.closest('article');
       if (article) {
-        article.dataset.section = String(index);
         article.classList.toggle('focus', index > 0);
-        if (!article.hidden) document.body.dataset.section = String(index);
+        if (!article.hidden) document.body.style.setProperty('--tone', tabs[index].style.getPropertyValue('--t'));
       }
       tabs[index].scrollIntoView({ inline: 'nearest', block: 'nearest' });
     }
@@ -68,6 +82,8 @@ const sections = [
 
 <style>
   .notes {
+    position: relative;
+    overflow: hidden;
     min-height: 0;
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
@@ -91,9 +107,14 @@ const sections = [
     color: var(--ink-3);
     padding-block: 1.15em;
   }
-  button :global(svg) { width: 1.18em; height: 1.18em; }
+  button :global(svg) { width: 1.18em; height: 1.18em; color: var(--t); opacity: .75; transition: opacity .3s; }
   button:hover { color: white; }
-  button[aria-selected=true] { color: var(--tone, var(--accent)); }
+  button[aria-selected=true] {
+    color: var(--t);
+    background: linear-gradient(to top, color-mix(in srgb, var(--t) 16%, transparent), transparent 85%);
+  }
+  button[aria-selected=true] :global(svg) { opacity: 1; }
+  button { padding-inline: .55em; margin-inline: -.55em; }
   button[aria-selected=true]::after {
     content: '';
     position: absolute;
@@ -122,8 +143,9 @@ const sections = [
   @media (min-width: 901px) {
     .dense { font-size: .94em; line-height: 1.42; }
   }
+  [role=tabpanel] > :not(.dense) { font-size: calc(var(--fit, 1) * 1em); }
   ul { padding-left: 1.1em; }
-  li { padding: 0 0 .7em .2em; }
+  li { padding: 0 0 .55em .2em; }
   li::marker { color: var(--tone, var(--accent)); }
   @media (min-aspect-ratio: 17/10), (max-height: 740px) {
     button { padding-block: 1em; }

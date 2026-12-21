@@ -4,14 +4,26 @@ import type { Edition } from '../lib/briefing';
 interface Props { stories: Edition['stories']; initial: number }
 const { stories, initial } = Astro.props;
 
-// One flip card per key detail: "Label: rest" becomes a tag and a line.
-const decks = stories.map(({ article }) =>
-  article.data.keyDetails.map((detail) => {
-    const match = detail.match(/^([^:]{3,32}):\s+(.*)$/);
-    const company = article.data.company === 'Industry/Other' ? 'Industry' : article.data.company;
-    return { company, label: match?.[1], text: (match?.[2] ?? detail).split(/(?<=\.)\s/)[0] };
-  }),
-);
+// Flip cards are whole sentences from each story's summary and key details,
+// so a card never opens mid-thought. Short ones fit the strip without cutting.
+const sentences = (text: string) => text.split(/(?<=[.!?])\s+(?=[A-Z0-9'"‘“$])/);
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+const decks = stories.map(({ article: { data } }) => {
+  const company = data.company === 'Industry/Other' ? 'Industry' : data.company;
+  const candidates = [
+    ...sentences(data.summary).map((text) => ({ label: undefined as string | undefined, text })),
+    ...data.keyDetails.flatMap((detail) => {
+      const match = detail.match(/^([^:]{3,32}):\s+(.*)$/);
+      return sentences(match ? capital(match[2]) : detail)
+        .map((text, i) => ({ label: i === 0 ? match?.[1] : undefined, text }));
+    }),
+  ].map((card) => ({ ...card, company, text: card.text.replace(/[.;:,]$/, '') }));
+  // Skip lines that lean on an earlier sentence ("It follows...").
+  const short = candidates.filter(({ text }) =>
+    text.length >= 30 && text.length <= 105 && !/^(It|Its|This|That|These|Those|They|He|She|But|And|Also)\b/.test(text));
+  const pick = short.length ? short : [...candidates].sort((a, b) => a.text.length - b.text.length);
+  return pick.slice(0, 4);
+});
 // Interleave stories so consecutive cards come from different stories.
 const longest = Math.max(0, ...decks.map((deck) => deck.length));
 const ordered = Array.from({ length: longest }, (_, round) => decks.map((deck) => deck[round]))
@@ -21,6 +33,7 @@ const next = stories[(initial + 1) % stories.length];
 ---
 
 <div class="topline">
+  <div class="cloud" style="--c1: var(--story-2); --c2: var(--story)"></div>
   <div class="live"><i></i>Live</div>
   <div class="flipper" aria-hidden="true">
     {ordered.map(({ company, label, text }, i) => (
@@ -75,6 +88,8 @@ const next = stories[(initial + 1) % stories.length];
     align-items: center;
   }
   .topline {
+    position: relative;
+    isolation: isolate;
     height: var(--topline);
     background: #0d0e10;
     border-bottom: 1px solid var(--line);
