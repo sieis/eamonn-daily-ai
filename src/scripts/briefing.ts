@@ -35,6 +35,7 @@ function show(index: number, updateUrl = true) {
   const story = stories[index];
   story.hidden = false;
   links[index].setAttribute('aria-current', 'true');
+  if (updateUrl) document.dispatchEvent(new Event('shimmer'));
   links[index].append(levels);
   document.body.dataset.tone = String(index % 5);
   const tab = story.querySelector<HTMLElement>('[role=tab][aria-selected=true]');
@@ -107,8 +108,16 @@ feature.querySelectorAll('.art-track').forEach((track) => fall.observe(track));
 // interval is irregular so it never lines up with the top strip's flips.
 const glintHosts = ['.topline', '.feature article:not([hidden]) .cover', '.feature article:not([hidden]) .notes', '.rundown', '.ticker .window'];
 let lastHost = -1;
+let glintTimer = setTimeout(glint, 2600);
+// Any shimmer, timed or from a click, starts the wait for the next one over,
+// so two never land back to back.
+function restartGlint() {
+  clearTimeout(glintTimer);
+  glintTimer = setTimeout(glint, 3800 + Math.random() * 3400);
+}
+document.addEventListener('shimmer', restartGlint);
 function glint() {
-  setTimeout(glint, 3800 + Math.random() * 3400);
+  restartGlint();
   if (document.body.classList.contains('paused') || document.hidden) return;
   let pick = Math.floor(Math.random() * glintHosts.length);
   if (pick === lastHost) pick = (pick + 1) % glintHosts.length;
@@ -120,4 +129,3 @@ function glint() {
   shine.addEventListener('animationend', () => shine.remove());
   host.append(shine);
 }
-setTimeout(glint, 2600);
