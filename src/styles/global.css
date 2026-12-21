@@ -20,6 +20,7 @@
   --gutter: clamp(12px, 1.45vw, 2.55vh);
   --header: clamp(64px, 8.8dvh, 124px);
   --ticker: clamp(44px, 6.2dvh, 88px);
+  --topline: clamp(32px, 4.3dvh, 60px);
   --mono: ui-monospace, 'Liberation Mono', monospace;
 }
 

@@ -5,32 +5,76 @@ import type { CollectionEntry } from 'astro:content';
 interface Props { article: CollectionEntry<'articles'> }
 const { id, data } = Astro.props.article;
 const sections = [
-  { name: 'Summary', icon: TextAlignStart, text: data.summary },
-  { name: 'Key details', icon: ListChecks, text: data.keyDetails },
-  { name: 'Why it matters', icon: Lightbulb, text: data.whyItMatters },
-  { name: 'Business angle', icon: BriefcaseBusiness, text: data.consultingAngle },
+  { name: 'Summary', icon: TextAlignStart, text: data.summary, tone: 'var(--story-2)' },
+  { name: 'Key details', icon: ListChecks, text: data.keyDetails, tone: 'var(--tone-1)' },
+  { name: 'Why it matters', icon: Lightbulb, text: data.whyItMatters, tone: 'var(--tone-2)' },
+  { name: 'Business angle', icon: BriefcaseBusiness, text: data.consultingAngle, tone: 'var(--tone-3)' },
 ].filter(({ text }) => text?.length);
 ---
 
 <div class="notes">
   <div role="tablist" aria-label="Story sections">
-    {sections.map(({ name, icon: Icon }, i) => (
-      <button type="button" role="tab" id={`${id}-tab-${i}`} aria-selected={i === 0} tabindex={i === 0 ? 0 : -1}>
+    {sections.map(({ name, icon: Icon, tone }, i) => (
+      <button type="button" role="tab" style={`--t: ${tone}`} id={`${id}-tab-${i}`} aria-selected={i === 0} tabindex={i === 0 ? 0 : -1}>
         <Icon />{name}
       </button>
     ))}
   </div>
   {sections.map(({ text }, i) => (
     <div role="tabpanel" aria-labelledby={`${id}-tab-${i}`} tabindex="0" hidden={i !== 0}>
-      {Array.isArray(text) ? <ul>{text.map((item) => <li>{item}</li>)}</ul> : <p class:list={{ dense: i === 0 && text && text.length > 410 }}>{text}</p>}
+      {Array.isArray(text) ? <ul>{text.map((item) => <li>{item}</li>)}</ul> : <p>{text}</p>}
     </div>
   ))}
 </div>
 
 <script>
+  // On the desktop layout the cover grows or shrinks to leave the open section
+  // exactly the room its text needs, between 22% and 61% of the card. Text that
+  // still doesn't fit at the smallest cover is scaled down a little.
+  const desktop = matchMedia('(min-width: 901px) and (min-height: 520px)');
+  const MIN = .22, MAX = .61;
+
+  // Everything is measured up front, so the slide itself only animates one
+  // value (--cover) and nothing re-measures mid-animation.
+  function layout(article: HTMLElement) {
+    const panel = article.querySelector<HTMLElement>('.notes [role=tabpanel]:not([hidden])');
+    const tablist = article.querySelector<HTMLElement>('.notes [role=tablist]');
+    const height = article.clientHeight;
+    if (!panel || !tablist || !height || !desktop.matches || article.classList.contains('expanded')) {
+      article.classList.remove('sized');
+      return;
+    }
+    const content = panel.firstElementChild as HTMLElement;
+    const style = getComputedStyle(panel);
+    const chrome = tablist.offsetHeight + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + 14;
+    panel.style.setProperty('--fit', '1');
+    const cover = Math.round(Math.min(MAX * height, Math.max(MIN * height, height - chrome - content.offsetHeight)));
+    let scale = 1;
+    while (scale > .72 && content.offsetHeight > height - cover - chrome) {
+      scale -= .03;
+      panel.style.setProperty('--fit', String(scale));
+    }
+    const first = !article.classList.contains('sized');
+    if (first) article.style.transition = 'none';
+    article.classList.add('sized');
+    article.style.setProperty('--cover', `${cover}px`);
+    article.classList.toggle('focus', cover < .42 * height);
+    if (first) requestAnimationFrame(() => requestAnimationFrame(() => article.style.removeProperty('transition')));
+  }
+
+  // Fires when a story is shown and when the window changes size.
+  const lastHeight = new WeakMap<Element, number>();
+  const sizer = new ResizeObserver((entries) => entries.forEach(({ target, contentRect }) => {
+    if (lastHeight.get(target) === contentRect.height && contentRect.height) return;
+    lastHeight.set(target, contentRect.height);
+    layout(target as HTMLElement);
+  }));
+
   for (const notes of document.querySelectorAll('.notes')) {
     const tabs = [...notes.querySelectorAll<HTMLButtonElement>('[role=tab]')];
     const panels = notes.querySelectorAll<HTMLElement>('[role=tabpanel]');
+    const article = notes.closest('article');
+    if (article) sizer.observe(article);
 
     function select(index: number) {
       tabs.forEach((tab, i) => {
@@ -38,6 +82,10 @@ const sections = [
         tab.tabIndex = i === index ? 0 : -1;
         panels[i].hidden = i !== index;
       });
+      if (article) {
+        layout(article);
+        if (!article.hidden) document.body.style.setProperty('--tone', tabs[index].style.getPropertyValue('--t'));
+      }
       tabs[index].scrollIntoView({ inline: 'nearest', block: 'nearest' });
     }
 
@@ -61,6 +109,8 @@ const sections = [
 
 <style>
   .notes {
+    position: relative;
+    overflow: hidden;
     min-height: 0;
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
@@ -84,31 +134,43 @@ const sections = [
     color: var(--ink-3);
     padding-block: 1.15em;
   }
-  button :global(svg) { width: 1.18em; height: 1.18em; }
+  button :global(svg) { width: 1.18em; height: 1.18em; color: var(--t); opacity: .75; transition: opacity .3s; }
   button:hover { color: white; }
-  button[aria-selected=true] { color: var(--accent); }
+  button[aria-selected=true] {
+    color: var(--t);
+    background: linear-gradient(to top, color-mix(in srgb, var(--t) 16%, transparent), transparent 85%);
+  }
+  button[aria-selected=true] :global(svg) { opacity: 1; }
+  button { padding-inline: .55em; margin-inline: -.55em; }
   button[aria-selected=true]::after {
     content: '';
     position: absolute;
     inset: auto 0 0;
     border-block-end: 3px solid;
+    transform-origin: left;
+    animation: underline .35s cubic-bezier(.2, .7, .2, 1);
   }
+  @keyframes underline { from { transform: scaleX(0); } }
   :focus-visible { outline-offset: -2px; }
   [role=tabpanel] {
     overflow-y: auto;
     padding-top: 1em;
-    padding-right: .5em;
     font-size: clamp(16px, min(1.32vw, 2.36dvh), 32px);
     line-height: 1.55;
     letter-spacing: -.012em;
     color: var(--ink-2);
+    background: linear-gradient(color-mix(in srgb, var(--tone, var(--accent)) 7%, transparent), transparent 9em);
+    margin-inline: calc(-1 * var(--inset));
+    padding-inline: var(--inset) calc(var(--inset) + .5em);
   }
-  @media (min-width: 901px) {
-    .dense { font-size: .94em; line-height: 1.42; }
+  @media (prefers-reduced-motion: no-preference) {
+    [role=tabpanel]:not([hidden]) { animation: panel .45s cubic-bezier(.2, .7, .2, 1); }
+    @keyframes panel { from { opacity: 0; transform: translateY(.6em); } }
   }
+  [role=tabpanel] > * { font-size: calc(var(--fit, 1) * 1em); }
   ul { padding-left: 1.1em; }
-  li { padding: 0 0 .7em .2em; }
-  li::marker { color: var(--accent); }
+  li { padding: 0 0 .55em .2em; }
+  li::marker { color: var(--tone, var(--accent)); }
   @media (min-aspect-ratio: 17/10), (max-height: 740px) {
     button { padding-block: 1em; }
     [role=tabpanel] { font-size: clamp(15px, min(1.29vw, 2.26dvh), 32px); line-height: 1.46; padding-top: .85em; }

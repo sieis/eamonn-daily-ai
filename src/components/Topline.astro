@@ -1,0 +1,190 @@
+---
+import { ChevronsRight } from '@lucide/astro';
+import type { Edition } from '../lib/briefing';
+interface Props { stories: Edition['stories']; initial: number }
+const { stories, initial } = Astro.props;
+
+// Flip cards are whole sentences from each story's summary and key details,
+// so a card never opens mid-thought. Short ones fit the strip without cutting.
+const sentences = (text: string) => text.split(/(?<=[.!?])\s+(?=[A-Z0-9'"‘“$])/);
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+const decks = stories.map(({ article: { data } }) => {
+  const company = data.company === 'Industry/Other' ? 'Industry' : data.company;
+  const candidates = [
+    ...sentences(data.summary).map((text) => ({ label: undefined as string | undefined, text })),
+    ...data.keyDetails.flatMap((detail) => {
+      const match = detail.match(/^([^:]{3,32}):\s+(.*)$/);
+      return sentences(match ? capital(match[2]) : detail)
+        .map((text, i) => ({ label: i === 0 ? match?.[1] : undefined, text }));
+    }),
+  ].map((card) => ({ ...card, company, text: card.text.replace(/[.;:,]$/, '') }));
+  // Skip lines that lean on an earlier sentence ("It follows...").
+  const short = candidates.filter(({ text }) =>
+    text.length >= 30 && text.length <= 105 && !/^(It|Its|This|That|These|Those|They|He|She|But|And|Also)\b/.test(text));
+  const pick = short.length ? short : [...candidates].sort((a, b) => a.text.length - b.text.length);
+  return pick.slice(0, 4);
+});
+// Interleave stories so consecutive cards come from different stories.
+const longest = Math.max(0, ...decks.map((deck) => deck.length));
+const ordered = Array.from({ length: longest }, (_, round) => decks.map((deck) => deck[round]))
+  .flat()
+  .filter(Boolean);
+const next = stories[(initial + 1) % stories.length];
+---
+
+<div class="topline">
+  <div class="live"><i></i>Live</div>
+  <div class="flipper" aria-hidden="true">
+    {ordered.map(({ company, label, text }, i) => (
+      <p class:list={{ on: i === 0 }}>
+        <b>{company}</b>{label && <span class="tag">{label}</span>}<span class="text">{text}</span>
+      </p>
+    ))}
+    <span class="progress"></span>
+  </div>
+  {stories.length > 1 && (
+    <div class="next">
+      <span>Up next</span><ChevronsRight />
+      <span class="headline">{next.headline}</span>
+    </div>
+  )}
+</div>
+
+<script>
+  const flipper = document.querySelector<HTMLElement>('.topline .flipper')!;
+  const cards = [...flipper.querySelectorAll('p')];
+  const progress = flipper.querySelector<HTMLElement>('.progress')!;
+  let index = 0;
+  progress.addEventListener('animationiteration', () => {
+    if (cards.length < 2) return;
+    cards[index].classList.replace('on', 'off');
+    const leaving = cards[index];
+    setTimeout(() => leaving.classList.remove('off'), 600);
+    index = (index + 1) % cards.length;
+    cards[index].classList.add('on');
+  });
+
+  // Keep "Up next" in step with the story on screen.
+  const feature = document.querySelector<HTMLElement>('.feature');
+  const nextTitle = document.querySelector<HTMLElement>('.topline .headline');
+  const titles = [...document.querySelectorAll('.queue .short-title')].map((el) => el.textContent);
+  if (feature && nextTitle) {
+    const stories = [...feature.querySelectorAll<HTMLElement>('[data-story]')];
+    new MutationObserver(() => {
+      const current = stories.findIndex((story) => !story.hidden);
+      const text = titles[(current + 1) % titles.length] ?? '';
+      if (nextTitle.textContent === text) return;
+      nextTitle.textContent = text;
+      nextTitle.animate?.([{ opacity: 0, transform: 'translateY(60%)' }, { opacity: 1, transform: 'none' }],
+        { duration: 450, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    }).observe(feature, { subtree: true, attributeFilter: ['hidden'] });
+  }
+</script>
+
+<style>
+  .topline, .live, .flipper p, .next {
+    display: flex;
+    align-items: center;
+  }
+  .topline {
+    position: relative;
+    isolation: isolate;
+    height: var(--topline);
+    background: #0d0e10;
+    border-bottom: 1px solid var(--line);
+    font-size: clamp(13px, .98vw, 24px);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .live {
+    height: 100%;
+    gap: .55em;
+    padding-inline: var(--edge) 1.6em;
+    background: #ff3b3b;
+    color: white;
+    font: 400 1.15em Anton, sans-serif;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    clip-path: polygon(0 0, 100% 0, calc(100% - .7em) 100%, 0 100%);
+  }
+  .live i {
+    width: .55em;
+    height: .55em;
+    border-radius: 50%;
+    background: white;
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse { 50% { opacity: .25; transform: scale(.7); } }
+  .flipper {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    overflow: hidden;
+  }
+  .flipper p {
+    position: absolute;
+    inset: 0;
+    gap: .9em;
+    padding-inline: 1.3em;
+    transform: translateY(105%);
+    opacity: 0;
+  }
+  .flipper p.on, .flipper p.off {
+    transition: transform .55s cubic-bezier(.2,.7,.2,1), opacity .55s;
+  }
+  .flipper p.on { transform: none; opacity: 1; }
+  .flipper p.off { transform: translateY(-105%); opacity: 0; }
+  .flipper b {
+    font: 400 1.08em Anton, sans-serif;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--story, var(--accent));
+  }
+  .tag {
+    padding: .1em .55em;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    font-size: .82em;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--ink);
+    font-weight: 560;
+  }
+  .progress {
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--story, var(--accent));
+    transform-origin: left;
+    animation: fill 7s linear infinite;
+  }
+  @keyframes fill { from { transform: scaleX(0); } }
+  .next {
+    flex: none;
+    max-width: 34%;
+    height: 100%;
+    gap: .5em;
+    padding-inline: 1.2em var(--edge);
+    border-left: 1px solid var(--line);
+    color: var(--ink-3);
+    font-weight: 650;
+  }
+  .next > span:first-child { text-transform: uppercase; letter-spacing: .08em; font-size: .86em; }
+  .next :global(svg) { width: 1.2em; height: 1.2em; color: var(--story, var(--accent)); flex: none; }
+  .headline { overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
+  :global(.paused) .live i, :global(.paused) .progress { animation-play-state: paused; }
+  @media (max-width: 900px) {
+    .next { display: none; }
+  }
+  @media (max-width: 600px) {
+    .tag { display: none; }
+  }
+</style>

@@ -36,6 +36,9 @@ function show(index: number, updateUrl = true) {
   story.hidden = false;
   links[index].setAttribute('aria-current', 'true');
   links[index].append(levels);
+  document.body.dataset.tone = String(index % 5);
+  const tab = story.querySelector<HTMLElement>('[role=tab][aria-selected=true]');
+  if (tab) document.body.style.setProperty('--tone', tab.style.getPropertyValue('--t'));
   if (position) position.textContent = String(index + 1).padStart(2, '0');
 
   if (updateUrl) {
@@ -90,3 +93,31 @@ document.addEventListener('keydown', (event) => {
   step(event.key === 'ArrowLeft' ? -1 : 1);
   if (moveFocus) links[current].focus({ preventScroll: true });
 });
+
+// Cover art falls forever, at about the bottom ticker's speed (62px a second).
+const fall = new ResizeObserver((entries) => {
+  for (const { target } of entries) {
+    const track = target as HTMLElement;
+    if (track.offsetHeight) track.style.animationDuration = `${track.offsetHeight / 2 / 62}s`;
+  }
+});
+feature.querySelectorAll('.art-track').forEach((track) => fall.observe(track));
+
+// Every few seconds a light glint crosses one section of the desk. The
+// interval is irregular so it never lines up with the top strip's flips.
+const glintHosts = ['.topline', '.feature article:not([hidden]) .cover', '.feature article:not([hidden]) .notes', '.rundown', '.ticker .window'];
+let lastHost = -1;
+function glint() {
+  setTimeout(glint, 3800 + Math.random() * 3400);
+  if (document.body.classList.contains('paused') || document.hidden) return;
+  let pick = Math.floor(Math.random() * glintHosts.length);
+  if (pick === lastHost) pick = (pick + 1) % glintHosts.length;
+  lastHost = pick;
+  const host = document.querySelector(glintHosts[pick]);
+  if (!host) return;
+  const shine = document.createElement('span');
+  shine.className = 'glint';
+  shine.addEventListener('animationend', () => shine.remove());
+  host.append(shine);
+}
+setTimeout(glint, 2600);
