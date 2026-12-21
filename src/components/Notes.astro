@@ -46,14 +46,17 @@ const sections = [
     }
     const content = panel.firstElementChild as HTMLElement;
     const style = getComputedStyle(panel);
-    const chrome = tablist.offsetHeight + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + 14;
+    const chrome = tablist.offsetHeight + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + 6;
+    // Measure without a scrollbar, which would narrow the text and overstate it.
+    panel.style.overflow = 'hidden';
     panel.style.setProperty('--fit', '1');
     const cover = Math.round(Math.min(MAX * height, Math.max(MIN * height, height - chrome - content.offsetHeight)));
     let scale = 1;
     while (scale > .72 && content.offsetHeight > height - cover - chrome) {
-      scale -= .03;
+      scale -= .01;
       panel.style.setProperty('--fit', String(scale));
     }
+    panel.style.removeProperty('overflow');
     const first = !article.classList.contains('sized');
     if (first) article.style.transition = 'none';
     article.classList.add('sized');
