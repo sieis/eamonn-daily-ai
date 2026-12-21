@@ -90,6 +90,17 @@ const sections = [
         if (!article.hidden) document.body.style.setProperty('--tone', tabs[index].style.getPropertyValue('--t'));
       }
       tabs[index].scrollIntoView({ inline: 'nearest', block: 'nearest' });
+      shimmer();
+    }
+
+    // The desk's glint (see briefing.ts) sweeps across the newly opened text.
+    function shimmer() {
+      notes.querySelector('.glint')?.remove();
+      const shine = document.createElement('span');
+      shine.className = 'glint';
+      shine.style.top = `${(notes.querySelector('[role=tablist]') as HTMLElement).offsetHeight}px`;
+      shine.addEventListener('animationend', () => shine.remove());
+      notes.append(shine);
     }
 
     tabs.forEach((tab, i) => {
