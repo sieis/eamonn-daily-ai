@@ -38,6 +38,13 @@ const sections = [
         tab.tabIndex = i === index ? 0 : -1;
         panels[i].hidden = i !== index;
       });
+      // The briefing compacts its cover while a detail section is open.
+      const article = notes.closest('article');
+      if (article) {
+        article.dataset.section = String(index);
+        article.classList.toggle('focus', index > 0);
+        if (!article.hidden) document.body.dataset.section = String(index);
+      }
       tabs[index].scrollIntoView({ inline: 'nearest', block: 'nearest' });
     }
 
@@ -86,29 +93,38 @@ const sections = [
   }
   button :global(svg) { width: 1.18em; height: 1.18em; }
   button:hover { color: white; }
-  button[aria-selected=true] { color: var(--accent); }
+  button[aria-selected=true] { color: var(--tone, var(--accent)); }
   button[aria-selected=true]::after {
     content: '';
     position: absolute;
     inset: auto 0 0;
     border-block-end: 3px solid;
+    transform-origin: left;
+    animation: underline .35s cubic-bezier(.2, .7, .2, 1);
   }
+  @keyframes underline { from { transform: scaleX(0); } }
   :focus-visible { outline-offset: -2px; }
   [role=tabpanel] {
     overflow-y: auto;
     padding-top: 1em;
-    padding-right: .5em;
     font-size: clamp(16px, min(1.32vw, 2.36dvh), 32px);
     line-height: 1.55;
     letter-spacing: -.012em;
     color: var(--ink-2);
+    background: linear-gradient(color-mix(in srgb, var(--tone, var(--accent)) 7%, transparent), transparent 9em);
+    margin-inline: calc(-1 * var(--inset));
+    padding-inline: var(--inset) calc(var(--inset) + .5em);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [role=tabpanel]:not([hidden]) { animation: panel .45s cubic-bezier(.2, .7, .2, 1); }
+    @keyframes panel { from { opacity: 0; transform: translateY(.6em); } }
   }
   @media (min-width: 901px) {
     .dense { font-size: .94em; line-height: 1.42; }
   }
   ul { padding-left: 1.1em; }
   li { padding: 0 0 .7em .2em; }
-  li::marker { color: var(--accent); }
+  li::marker { color: var(--tone, var(--accent)); }
   @media (min-aspect-ratio: 17/10), (max-height: 740px) {
     button { padding-block: 1em; }
     [role=tabpanel] { font-size: clamp(15px, min(1.29vw, 2.26dvh), 32px); line-height: 1.46; padding-top: .85em; }

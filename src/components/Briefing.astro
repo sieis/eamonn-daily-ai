@@ -7,6 +7,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ArticleBody from './ArticleBody.astro';
 import Notes from './Notes.astro';
 import Ticker from './Ticker.astro';
+import Topline from './Topline.astro';
 import { formatDate, sourceHost } from '../lib/articles';
 import type { Edition } from '../lib/briefing';
 import '../styles/briefing.css';
@@ -29,13 +30,14 @@ const pad = (n: number) => String(n).padStart(2, '0');
   title={isArticle ? current.title : formatDate(date)}
   description={isArticle ? current.summary : `AI news and analysis for ${formatDate(date)}.`}
 >
+  <Topline stories={stories} initial={initial} />
   <div class="desk">
     <section class="feature" aria-label="Featured story" data-initial={initial} data-day={edition.key}>
       {stories.map(({ article, headline, art }, i) => {
         const { data, id } = article;
         const size = headline.length > 98 ? 'long' : headline.length > 76 ? 'small' : headline.length > 48 ? 'medium' : 'large';
         return (
-          <article data-story={id} hidden={i !== initial}>
+          <article data-story={id} data-section="0" hidden={i !== initial}>
             <div class="cover">
               <img src={`/art/${art}.webp`} alt="" fetchpriority={i === initial ? 'high' : 'low'} />
               <div class="kicker">
@@ -108,7 +110,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     <style is:global>
       .desk, .feature, .feature article, .reading { display: block; height: auto; overflow: visible; }
       .feature .reader[hidden] { display: block !important; }
-      .desk .cover, .desk .camera, .desk .reader-bar, .desk .notes, .desk .controls, .ticker { display: none; }
+      .desk .cover, .desk .camera, .desk .reader-bar, .desk .notes, .desk .controls, .ticker, .topline { display: none; }
     </style>
   </noscript>
 </BaseLayout>

@@ -36,6 +36,8 @@ function show(index: number, updateUrl = true) {
   story.hidden = false;
   links[index].setAttribute('aria-current', 'true');
   links[index].append(levels);
+  document.body.dataset.tone = String(index % 5);
+  document.body.dataset.section = story.dataset.section;
   if (position) position.textContent = String(index + 1).padStart(2, '0');
 
   if (updateUrl) {
