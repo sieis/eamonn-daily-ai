@@ -1,5 +1,5 @@
 ---
-title: "Tool Spotlight: NordPass Business Gets Your Team's Passwords Out of Spreadsheets and Sticky Notes"
+title: "Tool Spotlight: NordPass Gets Your Team's Passwords Out of That Shared Spreadsheet"
 date: 2026-12-22
 summary: "NordPass is a password manager from the company behind NordVPN. It stores your team's logins in an encrypted vault, fills them in automatically and lets you share access without texting passwords around. Recent reviews list the 10-person Teams plan at about $2 per person a month on a one-year term."
 source: "https://nordpass.com/plans/business/"
@@ -18,6 +18,6 @@ keyDetails:
 whyItMatters: "Most people reuse passwords because nobody can remember 80 of them. The problem is that when one website gets hacked, criminals try the same password everywhere else. A password manager solves that by giving every account its own password, and it's one of the cheapest and most effective security upgrades a person or a business can make."
 consultingAngle: "Example: a 10-person landscaping company keeps its logins in a shared spreadsheet. When an office manager leaves, someone has to work out which of 40 accounts they could get into, a job that can eat most of a day. With a password manager, the owner removes that person from the vault, sees which logins were shared with them, and has new passwords generated for those accounts. New hires get the right folder on day one instead of a string of 'what's the password for...' messages. To start, move your five most important accounts first (email, bank, payroll, accounting and website), turn on two-step login for each, and delete the spreadsheet once everything is moved."
 suggestedTitles:
-  - "Stop Keeping Passwords in a Spreadsheet"
-  - "NordPass: A $2-a-Month Fix for Your Team's Password Mess"
+  - "Your Password Spreadsheet Has to Go"
+  - "Someone Just Quit. Which of Your Logins Do They Still Have?"
 ---

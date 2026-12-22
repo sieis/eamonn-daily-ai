@@ -1,5 +1,5 @@
 ---
-title: "Update Your iPhone: iOS 27.3.1 Fixes a Flaw Apple Says May Have Been Used in Targeted Attacks"
+title: "Update Your iPhone Now: Apple Fixes a Flaw That May Have Been Used in Targeted Attacks"
 date: 2026-12-22
 summary: "Apple released iOS 27.3.1 on December 21 to fix a security hole that may have been used in an 'extremely sophisticated attack' on specific people. The update also closes a flaw that could let someone intercept your internet traffic and repairs a privacy bug that came back in iOS 27.3. Macs, Apple Watches and other Apple devices have updates too."
 source: "https://www.macrumors.com/2026/12/21/ios-27-3-1-vulnerability-fix/"
@@ -19,5 +19,5 @@ whyItMatters: "You're probably not the target of a spy-grade attack. But once a 
 consultingAngle: "If your team reads work email or opens customer files on iPhones and Macs, send a short message today: 'Please update to 27.3.1 before the holidays.' Ask for a reply when it's done, and include personal phones used for work. If you use device management software, set a minimum version and a deadline. Then list any devices too old to get updates, because those should come off company email first. A break when the office is quiet and people travel on hotel and airport Wi-Fi is a bad time to be a version behind."
 suggestedTitles:
   - "Update Your iPhone Before You Travel"
-  - "Apple's Holiday Security Fix: What It Means for You"
+  - "OpenAI Helped Catch an iPhone Flaw Hackers May Have Used"
 ---
