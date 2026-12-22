@@ -1,5 +1,5 @@
 ---
-title: "EY Study: 95% of Employees Use AI at Work, but 58% Think Checking AI Agents Will Take More Effort Than Doing the Job"
+title: "58% of Workers Expect Checking an AI Agent's Work to Take More Effort Than Doing It"
 date: 2026-12-22
 summary: "EY surveyed 21,500 employees in more than 70 countries and found that daily AI use has jumped from 23% in 2024 to 68% this year. But only 35% have seen their work redesigned around AI, and most expect checking AI agents' output to be more work than doing the task themselves. The study came out December 9 and drew fresh attention online this week."
 source: "https://www.ey.com/en_gl/newsroom/2026/12/ey-study-finds-ai-is-everywhere-but-value-is-lost-where-work-hasnt-been-redesigned"
@@ -19,6 +19,6 @@ keyDetails:
 whyItMatters: "If AI has ever handed you something that looked finished but took ages to verify, you're not alone. Using AI and saving time with it aren't the same thing. The time savings tend to show up when the job itself changes: clearer instructions, smaller pieces, and a quick way to tell whether the result is right."
 consultingAngle: "Before you give a task to an AI agent, ask one question: how will we know it's right, and how long will that take? Good first tasks are slow to do but quick to check, such as matching invoices to purchase orders, pulling dates out of contracts or sorting incoming emails. Poor first tasks are the reverse, like a long research report where every claim needs verifying. For one week, track both the time AI saves and the time spent checking. If checking wins, change the process: use a template, ask for sources, or review a sample instead of every item. Then drop the task if it still doesn't pay off."
 suggestedTitles:
-  - "Is Checking AI's Work More Work Than Doing It Yourself?"
-  - "95% of Workers Use AI. Most Jobs Haven't Changed to Fit It"
+  - "Is Checking AI More Work Than Doing the Job?"
+  - "95% of Workers Use AI. Only 35% Have Seen Their Work Redesigned"
 ---

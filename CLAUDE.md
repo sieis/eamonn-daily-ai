@@ -33,7 +33,7 @@ about 6 words and the subtitle to one sentence.
 
 ### Angles that work
 
-- **Surprising contrast:** "The Best AI Is Now Invite-Only"
+- **Surprising contrast:** "OpenAI's Newest Model Is Invite-Only"
 - **Odd but true:** "OpenAI's AI Agents Skipped Work to Throw a Wedding"
 - **Real stakes for real people:** "Hackers Froze Unemployment Checks Before Christmas"
 - **Concrete number or price:** "Transcribe an Hour of Audio for 21 Cents"

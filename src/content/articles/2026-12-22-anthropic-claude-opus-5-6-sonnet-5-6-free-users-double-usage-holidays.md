@@ -1,5 +1,5 @@
 ---
-title: "Anthropic Launches Claude Opus 5.6 and Sonnet 5.6: Same Prices, Free Users Included, and Up to Double Usage Through January 3"
+title: "Claude's Free Version Gets a New Model, and Paid Plans Get Up to Double Usage for the Holidays"
 date: 2026-12-22
 summary: "Anthropic released two new Claude models on December 21. Sonnet 5.6 is now the default for free users, and paid plans get both. API prices haven't changed, and most paid plans get up to twice their normal usage over the holidays. Anthropic also added stricter safety blocks and says they will sometimes stop harmless requests."
 source: "https://www.anthropic.com/news/claude-opus-5-6-and-sonnet-5-6"
@@ -19,6 +19,6 @@ keyDetails:
 whyItMatters: "If you use Claude, even for free, you just got a better assistant without paying more. The improvements that matter most day to day are fewer made-up claims and stronger results on routine office work. Most people will never run into the new safety blocks, but if Claude switches you to an older model partway through a task, that's probably why."
 consultingAngle: "Use the holiday bonus as a free trial of bigger jobs. Pick one task you gave up on earlier this year, such as cleaning up a messy spreadsheet, comparing vendor contracts or summarizing a year of customer feedback, and run it again on the new models before January 3. Compare the result with a version you know is correct. If you pay for API access, test Sonnet 5.6 first, since it costs half as much as Opus 5.6. The benchmark numbers come from Anthropic, so let your own test decide."
 suggestedTitles:
-  - "Claude Just Got an Upgrade, and Free Users Get It Too"
-  - "New Claude Models, Same Price, Double Usage for the Holidays"
+  - "Claude's Free Version Just Got Smarter"
+  - "Paid Claude Plans Get Up to Double Usage Until January 3"
 ---

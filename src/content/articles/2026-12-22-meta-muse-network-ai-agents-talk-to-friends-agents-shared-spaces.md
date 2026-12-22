@@ -1,5 +1,5 @@
 ---
-title: "Meta's Muse Network Lets Your AI Assistant Make Plans With Your Friends' AI Assistants"
+title: "Meta's AI Assistants Can Now Talk to Each Other to Plan Your Dinners, Trips and School Pickups"
 date: 2026-12-22
 summary: "Meta launched Muse Network on December 21. It lets your Muse assistant message a friend's or coworker's Muse to find a free evening, plan a trip or sort out school pickups. Both people have to agree to connect, and you can read everything the two assistants say to each other."
 source: "https://siliconangle.com/2026/12/21/metas-muse-agents-can-now-talk-to-other-muse-agents-and-collaborate-on-shared-goals/"
@@ -18,6 +18,6 @@ keyDetails:
 whyItMatters: "We've gone from chatting with an AI to having our AIs chat with each other. If it works, it could end the 20-message group text about where to have dinner. The trade-off is trust. You're letting software speak for you and share parts of your schedule, and Meta makes most of its money from advertising. Start with one person you trust, and read the first few conversations."
 consultingAngle: "This is aimed at friends and families, but it hints at where booking is going: assistants arranging appointments with other assistants. Get ready by making your business easy for software to deal with. Offer online booking with live availability, and publish clear prices, hours and cancellation rules. On your own team, hold off on using personal Muse accounts for client scheduling until you've decided what can be shared, because calendar entries often contain client names and private details. A simple rule works for now: personal assistants for personal plans, and approved business tools for client work."
 suggestedTitles:
-  - "Your AI Will Text My AI: Meta's Muse Network"
-  - "Meta Wants AI Assistants to Plan Your Weekend Together"
+  - "Let Your AI and My AI Pick a Night for Dinner"
+  - "Would You Let Meta's AI Make Plans With Your Friends?"
 ---
