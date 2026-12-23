@@ -8,6 +8,9 @@ const vertical = document.querySelector<HTMLElement>('.vertical')!;
 const script = vertical.querySelector<HTMLElement>('.script')!;
 const caption = vertical.querySelector<HTMLElement>('.caption')!;
 const segments = vertical.querySelectorAll('.segments i');
+const selectors = [...vertical.querySelectorAll<HTMLButtonElement>('[data-headline]')];
+const ticker = vertical.querySelector<HTMLElement>('.vertical-ticker .track')!;
+const loops = [...ticker.querySelectorAll<HTMLElement>('.loop')];
 const slides = vertical.querySelectorAll<HTMLElement>('[data-slide]');
 const scripts = [...script.querySelectorAll<HTMLElement>('[data-slide]')]
   .map((slide) => [...slide.querySelectorAll<HTMLElement>('[data-beat]')]);
@@ -36,14 +39,40 @@ function cue(index: number) {
   });
 }
 
+function revealSelection() {
+  if (active()) selectors[current]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+
+function syncTicker() {
+  // Keep the edition's entire ticker, but lead with the chosen story. Both
+  // copies retain the same order so the looping crawl stays seamless.
+  for (const loop of loops) {
+    const links = [...loop.querySelectorAll<HTMLAnchorElement>('a[data-index]')];
+    const ordered = links.sort((a, b) =>
+      (Number(a.dataset.index) - current + links.length) % links.length
+      - (Number(b.dataset.index) - current + links.length) % links.length);
+    for (const link of ordered) {
+      if (Number(link.dataset.index) === current) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+      loop.append(link);
+    }
+  }
+  ticker.getAnimations().forEach((animation) => { animation.currentTime = 0; });
+}
+
 function sync() {
   scripts.flat().forEach((line) => line.removeAttribute('aria-current'));
   slides.forEach((slide) => { slide.hidden = Number(slide.dataset.slide) !== current; });
   segments.forEach((segment, i) => segment.classList.toggle('on', i <= current));
+  selectors.forEach((button, i) => button.setAttribute('aria-pressed', String(i === current)));
+  syncTicker();
+  revealSelection();
   cue(0);
 }
 sync();
 document.addEventListener('storychange', sync);
+selectors.forEach((button) => button.addEventListener('click', () => show(Number(button.dataset.headline))));
+roomy.addEventListener('change', revealSelection);
 
 function move(delta: number) {
   const next = beat + delta;
@@ -65,7 +94,10 @@ function toggleView() {
   else url.searchParams.delete('view');
   history.replaceState(null, '', url);
   toggleReader(false);
-  if (on) cue(beat);
+  if (on) {
+    revealSelection();
+    cue(beat);
+  }
   document.querySelector<HTMLElement>(`${on ? '.vertical' : '.masthead'} [data-view-toggle]`)?.focus({ preventScroll: true });
 }
 document.querySelectorAll('[data-view-toggle]').forEach((button) => button.addEventListener('click', toggleView));

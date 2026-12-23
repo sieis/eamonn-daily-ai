@@ -36,7 +36,12 @@ dark teleprompter with the full script, which stays out of the shot.
    1080 × 608 at approximately (0, 656).
 3. Press Up/Down (or Page Up/Page Down on a clicker) to move through the script,
    or click a line. The frame shows the highlighted line. Left/Right changes
-   stories. **A−** and **A+** resize the teleprompter text only.
+   stories, or choose a headline in the teleprompter's selector row. The script,
+   caption and on-screen headline switch together. **A−** and **A+** resize the
+   teleprompter text only.
+4. The news ticker runs below the caption, showing all headlines from the edition
+   starting with the selected story. **Motion** pauses both the artwork and
+   the ticker.
 
 A portrait window, such as a 1080 × 1920 Browser Source, shows the frame without
 the teleprompter. Windows under 901 px wide or 520 px tall use the normal layout.

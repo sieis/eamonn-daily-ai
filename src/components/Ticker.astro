@@ -1,11 +1,11 @@
 ---
 import { Activity, Pause, Play, Radio } from '@lucide/astro';
 import type { Edition } from '../lib/briefing';
-interface Props { stories: Edition['stories'] }
-const { stories } = Astro.props;
+interface Props { stories: Edition['stories']; vertical?: boolean }
+const { stories, vertical = false } = Astro.props;
 ---
 
-<div class="ticker">
+<div class:list={["ticker", { "vertical-ticker": vertical }]} aria-label="News headlines">
   <div class="label"><Radio />Headlines</div>
   <div class="window">
     <div class="track">
@@ -20,10 +20,14 @@ const { stories } = Astro.props;
       ))}
     </div>
   </div>
-  <button type="button" id="motion" aria-label="Pause motion">
-    <Pause fill="currentColor" /><Play fill="currentColor" />
-  </button>
-  <div class="clock" title="Local time"><Activity /><time>--:--:--</time></div>
+  {!vertical && (
+    <>
+      <button type="button" id="motion" aria-label="Pause motion">
+        <Pause fill="currentColor" /><Play fill="currentColor" />
+      </button>
+      <div class="clock" title="Local time"><Activity /><time>--:--:--</time></div>
+    </>
+  )}
 </div>
 
 <script>
@@ -44,10 +48,16 @@ const { stories } = Astro.props;
   motion.addEventListener('click', () => pause(!document.body.classList.contains('paused')));
   preference.addEventListener('change', () => pause(preference.matches));
 
-  const track = document.querySelector<HTMLElement>('.track')!;
-  new ResizeObserver(() => {
-    track.style.animationDuration = `${track.offsetWidth / 2 / 62}s`;
-  }).observe(track);
+  // Both views use the same crawl speed and motion preference. Hidden tracks
+  // are measured again when their recording view becomes visible.
+  const tracks = document.querySelectorAll<HTMLElement>('.ticker .track');
+  const resize = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      const track = target as HTMLElement;
+      if (track.offsetWidth) track.style.animationDuration = `${track.offsetWidth / 2 / 62}s`;
+    }
+  });
+  tracks.forEach((track) => resize.observe(track));
 </script>
 
 <style>
@@ -101,6 +111,19 @@ const { stories } = Astro.props;
   a:hover { text-decoration: underline; }
   .stripes { color: currentColor; margin-left: 1.6em; height: .85em; }
   :global(.paused) .track, .window:hover .track { animation-play-state: paused; }
+  /* The stage itself is a size container, so the ticker scales with the 9:16
+     OBS crop without changing the headline, camera or caption positions. */
+  .vertical-ticker {
+    --ticker: 9cqw;
+    position: relative;
+    flex: none;
+    height: var(--ticker);
+    font-size: 3.15cqw;
+  }
+  .vertical-ticker .label { padding-inline: 3cqw 4.5cqw; font-size: 1.05em; }
+  .vertical-ticker .loop { min-width: 100cqw; }
+  .vertical-ticker a { padding-left: 1.2em; }
+  .vertical-ticker a[aria-current] { text-decoration: underline; text-underline-offset: .2em; }
   @keyframes crawl { to { transform: translateX(-50%); } }
   @media (max-width: 700px) {
     .clock, .label :global(svg) { display: none; }

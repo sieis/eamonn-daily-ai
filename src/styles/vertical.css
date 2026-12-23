@@ -6,7 +6,7 @@
   @media (min-aspect-ratio: 1/1) { .masthead .to-vertical { display: flex; } }
   [data-view=vertical] {
     overflow: hidden;
-    .masthead, .topline, .desk, .ticker, .sky { display: none; }
+    .masthead, .topline, .desk, .ticker:not(.vertical-ticker), .sky { display: none; }
     .vertical { display: grid; }
   }
 }
@@ -51,6 +51,41 @@
 .paused .motion svg:first-child, body:not(.paused) .motion svg:nth-child(2) { display: none; }
 .zoom, .steps { gap: 8px; }
 .steps { margin-left: auto; }
+.headline-selectors {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 10px clamp(20px, 3vw, 72px) 12px;
+  border-bottom: 1px solid var(--line);
+  scrollbar-width: thin;
+  scrollbar-color: #505157 transparent;
+}
+.headline-selectors button {
+  flex: 1 0 clamp(155px, 13vw, 210px);
+  min-width: 0;
+  max-width: 280px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  color: var(--ink-2);
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 600;
+}
+.headline-selectors button:hover { background: var(--line); }
+.headline-selectors button[aria-pressed=true] {
+  border-color: var(--accent);
+  background: var(--accent-ring);
+  color: var(--ink);
+}
+.headline-number { color: var(--ink-3); font: 600 12px/1.5 var(--mono); }
+.headline-selectors button[aria-pressed=true] .headline-number { color: var(--accent); }
+.headline-text { overflow-wrap: anywhere; }
 .script {
   flex: 1;
   min-height: 0;
@@ -99,7 +134,7 @@
     radial-gradient(ellipse 90% 40% at 100% 90%, color-mix(in srgb, var(--story-2) 20%, transparent), transparent),
     var(--bg-alt);
 }
-.brand, .mark, .segments, .from, .upnext { display: flex; align-items: center; }
+.brand, .mark, .segments, .from { display: flex; align-items: center; }
 .brand {
   flex: none;
   justify-content: space-between;
@@ -159,21 +194,6 @@
 .caption p.medium { font-size: 5.1cqw; }
 .caption p.small { font-size: 4.3cqw; }
 .caption p.tiny { font-size: 3.5cqw; }
-.upnext {
-  flex: none;
-  gap: 1.4cqw;
-  height: 9cqw;
-  padding-inline: 5cqw;
-  background: var(--accent);
-  color: var(--bg-alt);
-  font-size: 3cqw;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.upnext b { font: 400 1.1em Anton, sans-serif; text-transform: uppercase; }
-.upnext svg { flex: none; width: 1.3em; height: 1.3em; }
-.upnext span { overflow: hidden; text-overflow: ellipsis; }
-
 /* A portrait source, such as 1080 x 1920 in OBS, shows only the frame. */
 @media (max-aspect-ratio: 1/1) {
   .vertical { grid-template-columns: var(--stage); justify-content: center; }

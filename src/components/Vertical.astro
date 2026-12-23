@@ -1,7 +1,8 @@
 ---
 import {
-  ArrowRight, ArrowUpRight, ChevronLeft, ChevronsRight, Maximize, Monitor, Pause, Play, Video, Zap,
+  ArrowRight, ArrowUpRight, ChevronLeft, Maximize, Monitor, Pause, Play, Video, Zap,
 } from '@lucide/astro';
+import Ticker from './Ticker.astro';
 import { sourceHost } from '../lib/articles';
 import { sentences, type Edition } from '../lib/briefing';
 
@@ -41,6 +42,16 @@ function beats(text: string) {
         </span>
       )}
     </div>
+    {stories.length > 1 && (
+      <nav class="headline-selectors" aria-label="Choose headline">
+        {stories.map(({ headline }, i) => (
+          <button type="button" data-headline={i} aria-pressed={i === initial} title={headline}>
+            <span class="headline-number">{pad(i + 1)}</span>
+            <span class="headline-text">{headline}</span>
+          </button>
+        ))}
+      </nav>
+    )}
     <div class="script" tabindex="0">
       {stories.map(({ article: { data } }, i) => {
         const sections = [
@@ -103,11 +114,7 @@ function beats(text: string) {
       <h3></h3>
       <p></p>
     </div>
-    {stories.length > 1 && stories.map((_, i) => (
-      <div class="upnext" data-slide={i} hidden={i !== initial}>
-        <b>Up next</b><ChevronsRight /><span>{stories[(i + 1) % stories.length].headline}</span>
-      </div>
-    ))}
+    <Ticker stories={stories} vertical />
   </section>
 </div>
 
