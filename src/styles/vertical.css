@@ -1,0 +1,181 @@
+/* Vertical recording view: a 9:16 frame filling the height at the right edge,
+   and a plain dark teleprompter in the space to its left. */
+.vertical { display: none; }
+.masthead .to-vertical { display: none; }
+@media (min-width: 901px) and (min-height: 520px) {
+  @media (min-aspect-ratio: 1/1) { .masthead .to-vertical { display: flex; } }
+  [data-view=vertical] {
+    overflow: hidden;
+    .masthead, .topline, .desk, .ticker, .sky { display: none; }
+    .vertical { display: grid; }
+  }
+}
+.vertical {
+  --stage: calc(100dvh * 9 / 16);
+  grid-template-columns: minmax(0, 1fr) var(--stage);
+  height: 100dvh;
+  background: var(--bg-alt);
+}
+@supports (width: round(up, 1px, 1px)) {
+  /* Whole pixels, so the OBS crop lands on a clean edge. */
+  .vertical { --stage: round(up, calc(100dvh * 9 / 16), 1px); }
+}
+
+.prompter {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-right: 1px solid var(--line);
+  scrollbar-width: thin;
+  scrollbar-color: #505157 transparent;
+}
+.bar, .bar button, .zoom, .steps { display: flex; align-items: center; }
+.bar {
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px clamp(20px, 3vw, 72px);
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 600;
+}
+.bar button {
+  gap: .5em;
+  min-height: 36px;
+  padding: 0 .85em;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+}
+.bar button:hover { background: var(--line); }
+.bar svg { width: 1.2em; height: 1.2em; }
+.paused .motion svg:first-child, body:not(.paused) .motion svg:nth-child(2) { display: none; }
+.zoom, .steps { gap: 8px; }
+.steps { margin-left: auto; }
+.script {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  outline-offset: -3px;
+  padding: clamp(20px, 3vw, 72px) clamp(20px, 3vw, 72px) 60dvh;
+  font-size: calc(var(--zoom, 1) * clamp(20px, min(1.75vw, 3.2dvh), 64px));
+  line-height: 1.5;
+}
+.script > div { max-width: 34em; margin-inline: auto; }
+.count { font: 600 .5em var(--mono); color: var(--ink-3); }
+.script h2 { font-size: 1.25em; margin-top: .3em; }
+.script section { margin-top: 1.3em; }
+.script h3 { font-size: .55em; letter-spacing: .1em; text-transform: uppercase; color: var(--t); }
+.script section p { margin-top: .5em; }
+[data-beat] { color: var(--ink-3); cursor: pointer; transition: color .2s; }
+[data-beat]:hover { color: var(--ink-2); }
+[data-beat][aria-current] { color: white; text-decoration: underline var(--t) .08em; text-underline-offset: .22em; }
+.keys {
+  display: flex;
+  gap: 24px;
+  padding: 10px clamp(20px, 3vw, 72px);
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.keys kbd {
+  margin-right: .35em;
+  padding: .1em .45em;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  font: 600 .95em var(--mono);
+  color: var(--ink-2);
+}
+
+/* Everything in the frame is sized from the frame, so it looks the same at
+   any window size. 1cqw is 1/100 of its width. */
+.stage {
+  container-type: size;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(ellipse 90% 40% at 0 20%, color-mix(in srgb, var(--story) 22%, transparent), transparent),
+    radial-gradient(ellipse 90% 40% at 100% 90%, color-mix(in srgb, var(--story-2) 20%, transparent), transparent),
+    var(--bg-alt);
+}
+.brand, .mark, .segments, .from, .upnext { display: flex; align-items: center; }
+.brand {
+  flex: none;
+  justify-content: space-between;
+  height: 11cqw;
+  padding-inline: 5cqw;
+  font-size: 3cqw;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.mark { font: 400 6.4cqw/1 Anton, sans-serif; color: var(--ink); transform: skew(-10deg); }
+.mark .stripes { font-size: .86em; margin-right: .23em; }
+.mark b { font-weight: 400; color: var(--accent); margin-left: .1em; }
+.segments { flex: none; gap: 1.2cqw; padding-inline: 5cqw; }
+.segments i { flex: 1; height: .7cqw; border-radius: 1cqw; background: var(--line-strong); }
+.segments i.on { background: var(--story); }
+.lead {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  height: 49cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 2.6cqw;
+  padding-inline: 5cqw;
+}
+.lead .art {
+  position: absolute;
+  inset: 3cqw 0 0 auto;
+  width: 31%;
+  z-index: -1;
+  clip-path: polygon(24% 0, 100% 0, 100% 100%, 0 100%);
+}
+.stage .kicker, .stage .badge { font-size: 2.7cqw; }
+.lead h2 {
+  max-width: 69%;
+  font: 400 8.4cqw/1.1 Anton, sans-serif;
+  letter-spacing: -.01em;
+  text-transform: uppercase;
+}
+.unbroken { white-space: nowrap; }
+.lead h2.medium { font-size: 6.7cqw; }
+.lead h2.long { font-size: 5.4cqw; }
+.from { gap: .4em; font-size: 2.8cqw; font-weight: 580; }
+.from span { color: var(--ink-3); }
+.from svg { width: 1.2em; height: 1.2em; color: var(--story); }
+.stage .camera { border: 0; border-radius: 0; font-size: 3cqw; }
+.caption {
+  flex: 1;
+  min-height: 0;
+  padding: 4.5cqw 5cqw 0;
+  border-top: .6cqw solid var(--t, var(--story));
+}
+.caption h3 { font-size: 2.9cqw; letter-spacing: .1em; text-transform: uppercase; color: var(--t); }
+.caption p { margin-top: 2cqw; font-size: 6.2cqw; font-weight: 620; line-height: 1.28; letter-spacing: -.02em; text-wrap: pretty; }
+.caption p.medium { font-size: 5.1cqw; }
+.caption p.small { font-size: 4.3cqw; }
+.caption p.tiny { font-size: 3.5cqw; }
+.upnext {
+  flex: none;
+  gap: 1.4cqw;
+  height: 9cqw;
+  padding-inline: 5cqw;
+  background: var(--accent);
+  color: var(--bg-alt);
+  font-size: 3cqw;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.upnext b { font: 400 1.1em Anton, sans-serif; text-transform: uppercase; }
+.upnext svg { flex: none; width: 1.3em; height: 1.3em; }
+.upnext span { overflow: hidden; text-overflow: ellipsis; }
+
+/* A portrait source, such as 1080 x 1920 in OBS, shows only the frame. */
+@media (max-aspect-ratio: 1/1) {
+  .vertical { grid-template-columns: var(--stage); justify-content: center; }
+  .prompter { display: none; }
+}

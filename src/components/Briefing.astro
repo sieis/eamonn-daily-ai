@@ -8,9 +8,11 @@ import ArticleBody from './ArticleBody.astro';
 import Notes from './Notes.astro';
 import Ticker from './Ticker.astro';
 import Topline from './Topline.astro';
+import Vertical from './Vertical.astro';
 import { formatDate, sourceHost } from '../lib/articles';
 import type { Edition } from '../lib/briefing';
 import '../styles/briefing.css';
+import '../styles/vertical.css';
 
 interface Props {
   edition: Edition;
@@ -113,6 +115,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     </aside>
   </div>
   <Ticker stories={stories} />
+  <Vertical edition={edition} initial={initial} />
   <noscript>
     <style is:global>
       .desk, .feature, .feature article, .reading { display: block; height: auto; overflow: visible; }

@@ -3,6 +3,9 @@ import { getPublishedArticles, groupByDay } from './articles';
 
 type Article = CollectionEntry<'articles'>;
 
+/** Splits prose into whole sentences. */
+export const sentences = (text: string) => text.split(/(?<=[.!?])\s+(?=[A-Z0-9'"‘“$])/);
+
 export async function getEditions() {
   const days = groupByDay(await getPublishedArticles());
   return days.map(({ key, date, articles }, i) => ({

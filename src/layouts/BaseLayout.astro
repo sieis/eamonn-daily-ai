@@ -24,6 +24,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://example.com
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {edition && (
+      <script is:inline>
+        if (new URLSearchParams(location.search).get('view') === 'vertical') document.documentElement.dataset.view = 'vertical';
+      </script>
+    )}
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />

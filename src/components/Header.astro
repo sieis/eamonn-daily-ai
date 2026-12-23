@@ -1,5 +1,5 @@
 ---
-import { Archive, CalendarDays, ChevronLeft, ChevronRight, Maximize, Minimize } from '@lucide/astro';
+import { Archive, CalendarDays, ChevronLeft, ChevronRight, Maximize, Minimize, Smartphone } from '@lucide/astro';
 import type { Edition } from '../lib/briefing';
 import { site } from '../site.config';
 
@@ -34,6 +34,11 @@ const dateLabel = edition?.date.toLocaleDateString('en-US', {
   <div class="tools">
     {!edition && <a href="/">Latest briefing</a>}
     <a href="/archive/" aria-label="Archive"><Archive /><span>Archive</span></a>
+    {edition && (
+      <button type="button" class="to-vertical" data-view-toggle title="Vertical 9:16 recording view (V)">
+        <Smartphone /><span>Vertical</span>
+      </button>
+    )}
     {edition && (
       <button type="button" id="fullscreen" aria-label="Fullscreen" hidden>
         <Maximize /><Minimize /><span>Fullscreen</span>
@@ -120,8 +125,10 @@ const dateLabel = edition?.date.toLocaleDateString('en-US', {
     font-weight: 700;
   }
   button:hover { background: #dfff79; }
-  button :global(svg:nth-child(2)), :global(:fullscreen) button :global(svg:first-child) { display: none; }
-  :global(:fullscreen) button :global(svg:nth-child(2)) { display: block; }
+  .to-vertical { background: none; color: inherit; border: 1px solid var(--line-strong); }
+  .to-vertical:hover { background: var(--line); }
+  #fullscreen :global(svg:nth-child(2)), :global(:fullscreen) #fullscreen :global(svg:first-child) { display: none; }
+  :global(:fullscreen) #fullscreen :global(svg:nth-child(2)) { display: block; }
   @media (max-width: 1100px) {
     .host { display: none; }
   }
