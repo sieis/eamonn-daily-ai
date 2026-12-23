@@ -1,0 +1,121 @@
+---
+import {
+  ArrowRight, ArrowUpRight, ChevronLeft, Maximize, Monitor, Pause, Play, Video, Zap,
+} from '@lucide/astro';
+import Ticker from './Ticker.astro';
+import { sourceHost } from '../lib/articles';
+import { sentences, type Edition } from '../lib/briefing';
+
+interface Props { edition: Edition; initial: number }
+const { edition: { stories, date }, initial } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+const dateLabel = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+
+// A beat is what the 9:16 frame shows at once: a sentence, or a few short ones.
+// Sentences too long for the frame are split where they pause.
+function beats(text: string) {
+  const parts = sentences(text).flatMap((sentence) =>
+    sentence.length > 260 ? sentence.split(/(?<=[,;:])\s+/) : sentence);
+  return parts.reduce<string[]>((list, sentence) => {
+    const joined = `${list.at(-1)} ${sentence}`;
+    if (list.length && joined.length <= 170) list[list.length - 1] = joined;
+    else list.push(sentence);
+    return list;
+  }, []);
+}
+---
+
+<div class="vertical">
+  <section class="prompter" aria-label="Teleprompter">
+    <div class="bar">
+      <button type="button" data-view-toggle title="Back to full view (V)"><Monitor />Full view</button>
+      <button type="button" data-press="#fullscreen"><Maximize />Fullscreen</button>
+      <button type="button" class="motion" data-press="#motion"><Pause /><Play />Motion</button>
+      <span class="zoom">
+        <button type="button" data-zoom="-0.1" aria-label="Smaller text">A−</button>
+        <button type="button" data-zoom="0.1" aria-label="Larger text">A+</button>
+      </span>
+      {stories.length > 1 && (
+        <span class="steps">
+          <button type="button" data-step="-1" aria-label="Previous story" title="Previous story (←)"><ChevronLeft /></button>
+          <button type="button" data-step="1" title="Next story (→)">Next story <ArrowRight /></button>
+        </span>
+      )}
+    </div>
+    {stories.length > 1 && (
+      <nav class="headline-selectors" aria-label="Choose headline">
+        {stories.map(({ headline }, i) => (
+          <button type="button" data-headline={i} aria-pressed={i === initial} title={headline}>
+            <span class="headline-number">{pad(i + 1)}</span>
+            <span class="headline-text">{headline}</span>
+          </button>
+        ))}
+      </nav>
+    )}
+    <div class="script" tabindex="0">
+      {stories.map(({ article: { data } }, i) => {
+        const sections = [
+          { name: 'Summary', items: [data.summary], tone: 'var(--story-2)' },
+          { name: 'Key details', items: data.keyDetails, tone: 'var(--tone-1)' },
+          { name: 'Why it matters', items: [data.whyItMatters], tone: 'var(--tone-2)' },
+          { name: 'Business angle', items: [data.consultingAngle], tone: 'var(--tone-3)' },
+        ];
+        return (
+          <div data-slide={i} hidden={i !== initial}>
+            <p class="count">Story {pad(i + 1)} / {pad(stories.length)} · {data.sourceName || sourceHost(data.source)}</p>
+            <h2>{data.title}</h2>
+            {sections.map(({ name, items, tone }) => items.some(Boolean) && (
+              <section style={`--t: ${tone}`}>
+                <h3>{name}</h3>
+                {items.map((item) => item && (
+                  <p>{beats(item).map((beat) => <><span data-beat={name}>{beat}</span>{' '}</>)}</p>
+                ))}
+              </section>
+            ))}
+          </div>
+        );
+      })}
+    </div>
+    <p class="keys"><span><kbd>↑</kbd><kbd>↓</kbd>Move through the script</span><span><kbd>←</kbd><kbd>→</kbd>Change story</span><span><kbd>V</kbd>Full view</span></p>
+  </section>
+
+  <section class="stage" aria-label="Vertical 9 by 16 recording frame">
+    <div class="brand">
+      <span class="mark"><span class="stripes"></span>DAILY<b>AI</b></span>
+      <span>{dateLabel}</span>
+    </div>
+    <div class="segments" aria-hidden="true">{stories.map(() => <i></i>)}</div>
+    {stories.map(({ article: { data }, headline, art }, i) => (
+      <div class="lead" data-slide={i} hidden={i !== initial}>
+        <div class="art" aria-hidden="true">
+          <div class="art-track">
+            {Array.from({ length: 6 }, () => <img src={`/art/${art}.webp`} alt="" loading="lazy" />)}
+          </div>
+        </div>
+        <div class="kicker">
+          <span class="badge"><Zap fill="currentColor" />
+            {i === 0 ? 'Top story' : data.title.startsWith('Tool Spotlight') ? 'Tool spotlight' : `Story ${pad(i + 1)}`}
+          </span>
+          {data.company === 'Industry/Other' ? 'Industry' : data.company}
+        </div>
+        <h2 class={headline.length > 66 ? 'long' : headline.length > 40 ? 'medium' : ''}>
+          {headline.split(/(\S+-\S+)/).map((part, j) => j % 2 ? <span class="unbroken">{part}</span> : part)}
+        </h2>
+        <p class="from"><span>Source</span> {data.sourceName || sourceHost(data.source)} <ArrowUpRight /></p>
+      </div>
+    ))}
+    <div class="camera" role="img" aria-label="16 by 9 face camera overlay area for OBS">
+      <i></i><i></i><i></i><i></i>
+      <Video />
+      <span>Face cam</span>
+      <small>16:9</small>
+    </div>
+    <div class="caption">
+      <h3></h3>
+      <p></p>
+    </div>
+    <Ticker stories={stories} vertical />
+  </section>
+</div>
+
+<script src="../scripts/vertical.ts"></script>

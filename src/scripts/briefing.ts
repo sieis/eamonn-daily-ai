@@ -5,9 +5,9 @@ const position = feature.querySelector('.position b');
 const levels = document.querySelector('.equalizer')!;
 const read = feature.querySelector<HTMLButtonElement>('.read')!;
 const initial = Number(feature.dataset.initial);
-let current = initial;
+export let current = initial;
 
-function toggleReader(open: boolean) {
+export function toggleReader(open: boolean) {
   const story = stories[current];
   story.querySelector<HTMLElement>('.reader')!.hidden = !open;
   story.classList.toggle('expanded', open);
@@ -26,7 +26,7 @@ feature.querySelectorAll('[data-close]').forEach((button) => {
   });
 });
 
-function show(index: number, updateUrl = true) {
+export function show(index: number, updateUrl = true) {
   if (index < 0 || index >= stories.length) return;
   toggleReader(false);
   stories[current].hidden = true;
@@ -45,11 +45,13 @@ function show(index: number, updateUrl = true) {
   if (updateUrl) {
     // Pin homepage selections to their edition so the URL still works tomorrow.
     const url = location.pathname.startsWith('/articles/')
-      ? links[index].href
-      : `/days/${feature.dataset.day}/#${story.dataset.story}`;
+      ? links[index].pathname + location.search
+      : `/days/${feature.dataset.day}/${location.search}#${story.dataset.story}`;
     history.replaceState(null, '', url);
     document.title = story.querySelector('h1')!.textContent + ' — Daily AI';
   }
+
+  document.dispatchEvent(new Event('storychange'));
 
   if (window.matchMedia('(max-width: 900px), (max-height: 519px)').matches) {
     if (updateUrl) window.scrollTo(0, 0);
@@ -77,7 +79,7 @@ function step(delta: number) {
   show((current + delta + stories.length) % stories.length);
 }
 
-feature.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((button) => {
+document.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((button) => {
   button.addEventListener('click', () => step(Number(button.dataset.step)));
 });
 
@@ -102,7 +104,7 @@ const fall = new ResizeObserver((entries) => {
     if (track.offsetHeight) track.style.animationDuration = `${track.offsetHeight / 2 / 62}s`;
   }
 });
-feature.querySelectorAll('.art-track').forEach((track) => fall.observe(track));
+document.querySelectorAll('.art-track').forEach((track) => fall.observe(track));
 
 // Every few seconds a light glint crosses one section of the desk. The
 // interval is irregular so it never lines up with the top strip's flips.
@@ -123,7 +125,7 @@ function glint() {
   if (pick === lastHost) pick = (pick + 1) % glintHosts.length;
   lastHost = pick;
   const host = document.querySelector(glintHosts[pick]);
-  if (!host) return;
+  if (!host?.clientWidth) return;
   const shine = document.createElement('span');
   shine.className = 'glint';
   shine.addEventListener('animationend', () => shine.remove());

@@ -1,12 +1,11 @@
 ---
 import { ChevronsRight } from '@lucide/astro';
-import type { Edition } from '../lib/briefing';
+import { sentences, type Edition } from '../lib/briefing';
 interface Props { stories: Edition['stories']; initial: number }
 const { stories, initial } = Astro.props;
 
 // Flip cards are whole sentences from each story's summary and key details,
 // so a card never opens mid-thought. Short ones fit the strip without cutting.
-const sentences = (text: string) => text.split(/(?<=[.!?])\s+(?=[A-Z0-9'"‘“$])/);
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const decks = stories.map(({ article: { data } }) => {
   const company = data.company === 'Industry/Other' ? 'Industry' : data.company;

@@ -23,6 +23,29 @@ deploys them.
    activity bars with the pause button. They start paused for reduced motion.
    The clock shows browser-local time. The edition date follows the article data in UTC.
 
+### Vertical (9:16) recording
+
+Press **Vertical** in the header or the V key, or open any edition with `?view=vertical`.
+The 9:16 frame fills the height at the right edge of the screen. The rest is a
+dark teleprompter with the full script, which stays out of the shot.
+
+1. Set the OBS canvas to 1080 × 1920 and capture the fullscreen browser. At
+   1920 × 1080, crop 1312 px from the left and scale the result to fit the canvas.
+2. Align a 16:9 camera with the **Face cam** frame. On the captured screen it is
+   608 × 342 at approximately (1312, 369). On the 1080 × 1920 canvas it is
+   1080 × 608 at approximately (0, 656).
+3. Press Up/Down (or Page Up/Page Down on a clicker) to move through the script,
+   or click a line. The frame shows the highlighted line. Left/Right changes
+   stories, or choose a headline in the teleprompter's selector row. The script,
+   caption and on-screen headline switch together. **A−** and **A+** resize the
+   teleprompter text only.
+4. The news ticker runs below the caption, showing all headlines from the edition
+   starting with the selected story. **Motion** pauses both the artwork and
+   the ticker.
+
+A portrait window, such as a 1080 × 1920 Browser Source, shows the frame without
+the teleprompter. Windows under 901 px wide or 520 px tall use the normal layout.
+
 On phones and small windows the layout stacks for reading and hides the camera frame.
 
 ## Running locally
@@ -60,6 +83,8 @@ always shows the original title, details and any Markdown body.
   documenting the reported events. No image service runs at build time.
 - `src/components/Briefing.astro`, `Notes.astro`, `Ticker.astro` and
   `src/scripts/briefing.ts` handle the shared broadcast view.
+- `src/components/Vertical.astro`, `src/scripts/vertical.ts` and
+  `src/styles/vertical.css` handle the vertical recording view.
 - `src/styles/global.css` and `src/styles/briefing.css` set the palette,
   typography, spacing and recording layout.
 - `src/site.config.ts` holds author details, video ID, social links and CTA.
