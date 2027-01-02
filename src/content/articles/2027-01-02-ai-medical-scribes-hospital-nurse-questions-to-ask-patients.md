@@ -10,7 +10,7 @@ formatFit: "Both"
 priority: "High"
 keyDetails:
   - "Who's talking: a nursing professor who spent more than 15 years in intensive care, writing for The Conversation and Wired"
-  - "The benefit: in one study of five hospital units, nurses who used the tool heavily got back about 21 minutes per 12-hour shift"
+  - "The benefit: one study of five hospital units estimated that nurses who used the tool heavily could get back about 21 minutes per 12-hour shift"
   - "The risk: in an Ontario government test, 12 of 20 practice visits produced notes with the wrong drug"
   - "Ask: When is the microphone on? Who can hear the recording later? How long do you keep it?"
   - "Know: pausing stops new recording, but doesn't erase what was already captured"
